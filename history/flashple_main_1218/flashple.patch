@@ -1,0 +1,449 @@
+--- a/vllm/models/qwen4_exp/nvidia/ngram_embedding.py
++++ b/vllm/models/qwen4_exp/nvidia/ngram_embedding.py
+@@ -36,6 +36,7 @@
+     Qwen4ExpPLEUnquantizedEmbeddingMethod,
+ )
+ from ..common.ops.ple import ple_ngram_ids
++from .flashple import Forecast
+ from .host_staged_embedding import (
+     Qwen4ExpPLEHostMemoryEmbedding,
+     Qwen4ExpPLEHostStagedEmbedding,
+@@ -83,7 +84,14 @@
+             name: torch.empty_like(host).view(torch.uint8).flatten(0, 1)
+             for name, (_, host) in self._planes.items()
+         }
+-        self._dummy = get_current_vllm_config().load_config.load_format == "dummy"
++        config = get_current_vllm_config()
++        self._dummy = config.load_config.load_format == "dummy"
++        mode = getattr(config.engram_config, "disk_prefetch", "off")
++        self.forecast = (
++            Forecast(self, mode == "packed")
++            if not self._dummy and mode != "off"
++            else None
++        )
+         self._shards: dict[str, dict[int, torch.Tensor]] = {n: {} for n in self._planes}
+         self._shard_size = 0
+         self._bound = False
+@@ -147,7 +155,11 @@
+         self._shards.clear()
+         self._bound = True
+ 
++    forecast: Forecast | None = None
++
+     def _gather_host_rows(self, ids: torch.Tensor) -> None:
++        if self.forecast is not None and self.forecast.consume(self, ids):
++            return
+         num_tokens = ids.shape[0]
+         if not self._fds:
+             for _, host in self._planes.values():
+@@ -773,18 +785,36 @@
+     input_ids: torch.Tensor,
+     query_start_loc: torch.Tensor,
+     ngram_context: torch.Tensor,
++    prediction=None,
+ ) -> None:
+     """Stage host-side PLE rows for one step behind one stream sync.
+ 
+     The ids hash this step's tokens, which the previous step samples on the
+     GPU, so the host read has to wait for them.
+     """
++    active, upcoming = prediction or ((), None)
+     num_tokens = input_ids.shape[0]
+     for module, embedding in modules:
+         ids = module.compute_ngram_ids(input_ids, query_start_loc, ngram_context)
+         embedding.copy_ids_to_host(ids)
++        if (
++            isinstance(embedding, Qwen4ExpPLEDiskOffloadEmbedding)
++            and embedding.forecast is not None
++        ):
++            embedding.forecast.active = active
++            if upcoming is not None:
++                next_ids, offsets, ctx, _ = upcoming
++                hashed = module.compute_ngram_ids(next_ids, offsets, ctx)
++                embedding._copy(embedding.forecast.host[: len(hashed)], hashed)
+     if input_ids.device.type != "cpu":
+         with gpu_sync_allowed():
+             torch.accelerator.current_stream().synchronize()
+     for _, embedding in modules:
+         embedding.stage_rows(num_tokens)
++    if upcoming is not None:
++        for _, embedding in modules:
++            if (
++                isinstance(embedding, Qwen4ExpPLEDiskOffloadEmbedding)
++                and embedding.forecast is not None
++            ):
++                embedding.forecast.submit(embedding, len(upcoming[0]), upcoming[3])
+--- a/vllm/models/qwen4_exp/nvidia/model_state.py
++++ b/vllm/models/qwen4_exp/nvidia/model_state.py
+@@ -13,6 +13,7 @@
+ from vllm.v1.worker.gpu.model_states.mamba_hybrid import MambaHybridModelState
+ from vllm.v1.worker.gpu.states import RequestState
+ 
++from .flashple import plan
+ from .ngram_embedding import (
+     Qwen4ExpNGramEmbedding,
+     Qwen4ExpPLEHostStagedEmbedding,
+@@ -68,6 +69,11 @@
+             and isinstance(module.ngram_embedding, Qwen4ExpPLEHostStagedEmbedding)
+         ]
+ 
++        self.disk_forecast = any(
++            getattr(embedding, "forecast", None) is not None
++            for _, embedding in self.host_staged_modules
++        )
++
+     def _prepare_ngram_context(
+         self,
+         input_batch: InputBatch,
+@@ -112,11 +118,20 @@
+         query_start_loc[num_reqs_padded + 1 :].copy_(input_batch.query_start_loc[-1])
+         ngram_context = self._prepare_ngram_context(input_batch, req_states)
+         if self.host_staged_modules:
++            prediction = None
++            if self.disk_forecast:
++                prediction = plan(
++                    input_batch,
++                    req_states,
++                    self.ngram_context_len,
++                    self.ngram_eos_token_id,
++                )
+             stage_host_rows(
+                 self.host_staged_modules,
+                 input_batch.input_ids,
+                 query_start_loc,
+                 ngram_context,
++                prediction,
+             )
+         model_inputs.update(
+             query_start_loc=query_start_loc,
+--- /dev/null
++++ b/vllm/models/qwen4_exp/nvidia/flashple.py
+@@ -0,0 +1,199 @@
++# SPDX-License-Identifier: Apache-2.0
++# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++"""One request-aware lookahead per disk table. The worker only sees CPU data."""
++
++from concurrent.futures import ThreadPoolExecutor
++from dataclasses import dataclass
++from functools import lru_cache
++from typing import TYPE_CHECKING
++
++import numpy as np
++import torch
++
++from vllm.logger import init_logger
++
++if TYPE_CHECKING:
++    from vllm.v1.worker.gpu.input_batch import InputBatch
++    from vllm.v1.worker.gpu.states import RequestState
++
++logger = init_logger(__name__)
++
++
++@dataclass(frozen=True)
++class Run:
++    key: str
++    pos: int
++    offset: int
++    size: int
++
++
++@dataclass
++class Ticket:
++    ids: torch.Tensor
++    unique: torch.Tensor
++    data: dict[str, torch.Tensor]
++    packed: dict[str, torch.Tensor]
++    runs: dict[str, Run]
++
++
++@lru_cache(maxsize=1)
++def _worker():
++    return ThreadPoolExecutor(max_workers=1, thread_name_prefix="flashple")
++
++
++def plan(batch: "InputBatch", states: "RequestState", context_size: int, eos: int):
++    """Construct a compact gather map for known prompt tokens only."""
++    if not batch.has_prefill or batch.num_draft_tokens:
++        return (), None
++    current, future = [], {}
++    slots, positions, bounds = [], [], [0]
++    for i in range(batch.num_reqs):
++        if not batch.is_prefilling_np[i]:
++            continue
++        n = int(batch.num_scheduled_tokens[i])
++        base = int(batch.num_computed_prefill_tokens_np[i])
++        key = batch.req_ids[i]
++        current.append(Run(key, base, int(batch.query_start_loc_np[i]), n))
++        start = base + n
++        count = min(n, int(batch.prefill_len_np[i]) - start)
++        if count > 0:
++            future[key] = Run(key, start, bounds[-1], count)
++            slots.append(batch.idx_mapping_np[i])
++            positions.append(start)
++            bounds.append(bounds[-1] + count)
++    if not future:
++        return tuple(current), None
++
++    table = states.all_token_ids.gpu
++
++    def index(x):
++        return torch.as_tensor(x, device="cpu").to(table.device, non_blocking=True)
++
++    offsets = np.asarray(bounds, dtype=np.int32)
++    owner = np.repeat(np.arange(len(slots)), np.diff(offsets))
++    col = np.arange(bounds[-1]) + (np.asarray(positions) - offsets[:-1])[owner]
++    slot = np.asarray(slots, dtype=np.int64)
++    ids = table[index(slot[owner]), index(col)]
++    ctx_pos = index(np.asarray(positions)[:, None] - np.arange(context_size, 0, -1))
++    prev = table[index(slot)[:, None], ctx_pos.clamp_min(0)]
++    ctx = prev.masked_fill(ctx_pos < 0, eos)
++    return tuple(current), (ids, index(offsets), ctx, future)
++
++
++def _fetch(table, keys):
++    if keys.numel() and (keys[0] < 0 or keys[-1] >= table.org_vocab_size):
++        raise IndexError("PLE lookup outside the checkpoint")
++    shard = keys // table._shard_size
++    local = keys.remainder(table._shard_size)
++    out = {}
++    for name, scratch in table._distinct_rows.items():
++        dst = scratch.new_empty((keys.numel(), scratch.shape[-1]))
++        if keys.numel():
++            table._read_rows(name, shard, local, dst)
++        out[name] = dst
++    return out
++
++
++@torch.inference_mode()
++def _read(table, ids, runs, pack):
++    keys, order = ids.reshape(-1).unique(return_inverse=True)
++    data = _fetch(table, keys)
++    packed = {}
++    if pack:
++        for name, rows in data.items():
++            packed[name] = rows.index_select(0, order).view(
++                len(ids), -1, rows.shape[-1]
++            )
++    return Ticket(ids, keys, data, packed, runs)
++
++
++def _copy(table, ticket, src, dst, size):
++    for name, buf in ticket.packed.items():
++        table._planes[name][1][dst : dst + size].view(torch.uint8).copy_(
++            buf[src : src + size]
++        )
++
++
++def _gaps(table, ids, ticket, active):
++    """Match whole/prefix/suffix first, then verify individual request spans."""
++    n, m = len(ids), len(ticket.ids)
++    k = min(n, m)
++    if not ticket.packed or not k:
++        return [(0, n)]
++    if torch.equal(ids[:k], ticket.ids[:k]):
++        _copy(table, ticket, 0, 0, k)
++        return [(k, n)] if k < n else []
++    if n != m and torch.equal(ids[-k:], ticket.ids[-k:]):
++        _copy(table, ticket, m - k, n - k, k)
++        return [(0, n - k)] if k < n else []
++    stop = 0
++    gaps = []
++    for live in active:
++        old = ticket.runs.get(live.key)
++        if old is None:
++            continue
++        start = max(old.pos, live.pos)
++        size = min(old.pos + old.size, live.pos + live.size) - start
++        dst = live.offset + start - live.pos
++        src = old.offset + start - old.pos
++        if size <= 0 or dst < stop or src < 0 or dst + size > n or src + size > m:
++            continue
++        if torch.equal(ids[dst : dst + size], ticket.ids[src : src + size]):
++            if dst > stop:
++                gaps.append((stop, dst))
++            _copy(table, ticket, src, dst, size)
++            stop = dst + size
++    if stop < n:
++        gaps.append((stop, n))
++    return gaps
++
++
++class Forecast:
++    def __init__(self, table, packed: bool):
++        self.host = torch.empty_like(
++            table._host_ids, pin_memory=table._host_ids.is_pinned()
++        )
++        self.packed = packed
++        self.pending = None
++        self.active: tuple[Run, ...] = ()
++
++    def submit(self, table, n, runs):
++        if self.pending is not None:
++            # An aborted step may have skipped consumption.
++            self.pending.cancel()
++            if not self.pending.cancelled():
++                self.pending.exception()
++        self.pending = _worker().submit(
++            _read, table, self.host[:n].clone(), runs, self.packed
++        )
++
++    def consume(self, table, ids):
++        job, self.pending = self.pending, None
++        if job is None:
++            return False
++        try:
++            ticket = job.result()
++        except Exception:
++            logger.warning(
++                "PLE lookahead failed; retrying the actual rows", exc_info=True
++            )
++            return False
++        gaps = _gaps(table, ids, ticket, self.active)
++        if not gaps:
++            return True
++        slices = [ids[a:b] for a, b in gaps]
++        work = slices[0] if len(slices) == 1 else torch.cat(slices)
++        keys, order = work.flatten().unique(return_inverse=True)
++        pos = torch.searchsorted(ticket.unique, keys).clamp_max_(len(ticket.unique) - 1)
++        missing = ticket.unique[pos] != keys
++        rest = _fetch(table, keys[missing])
++        for name, data in ticket.data.items():
++            pool = data.index_select(0, pos)
++            pool[missing] = rest[name]
++            host = table._planes[name][1]
++            cursor = 0
++            for a, b in gaps:
++                out = host[a:b].flatten(0, 1).view(torch.uint8)
++                torch.index_select(pool, 0, order[cursor : cursor + len(out)], out=out)
++                cursor += len(out)
++        return True
+--- a/vllm/config/engram.py
++++ b/vllm/config/engram.py
+@@ -52,6 +52,10 @@
+     """Keep Qwen4Exp PLE tables in the checkpoint files and read each step's
+     rows on the host instead of allocating the table. Takes precedence over
+     cpu_offload."""
++
++    disk_prefetch: Literal["off", "async", "packed"] = "off"
++    """Qwen4 NVIDIA disk PLE only. Read one known prompt chunk ahead.
++    Packed mode also assembles verified request runs in consumption order."""
+ 
+     embedding_across_dp: bool = False
+     """Shard embeddings across TP and all DP ranks when enabled.
+@@ -257,5 +261,5 @@
+         # The store only matters at startup; a per-launch path must not
+         # invalidate the compile cache.
+         return get_compile_factors(
+-            self, {"peer_group_store", "peer_group_rdma_inflight"}
++            self, {"peer_group_store", "peer_group_rdma_inflight", "disk_prefetch"}
+         )
+--- /dev/null
++++ b/tests/models/qwen4_exp/test_flashple.py
+@@ -0,0 +1,106 @@
++# SPDX-License-Identifier: Apache-2.0
++# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++from types import SimpleNamespace
++
++import numpy as np
++import pytest
++import torch
++
++from vllm.models.qwen4_exp.nvidia.flashple import Forecast, Run, plan
++
++
++class Table:
++    org_vocab_size = 32
++    _shard_size = 8
++
++    def __init__(self):
++        self.read = []
++        self._host_ids = torch.empty((12, 2), dtype=torch.long)
++        self._planes = {}
++        self._distinct_rows = {}
++        self.gold = {}
++        for name, w in [("weight", 8), ("scale", 2)]:
++            self.gold[name] = torch.arange(32 * w).byte().reshape(-1, w)
++            self._planes[name] = (None, torch.full((12, 2, w), 255, dtype=torch.uint8))
++            self._distinct_rows[name] = torch.empty(24, w, dtype=torch.uint8)
++
++    def _read_rows(self, name, shard, local, dst):
++        keys = shard * 8 + local
++        if name == "weight":
++            self.read.extend(keys.tolist())
++        dst.copy_(self.gold[name][keys])
++
++
++@pytest.mark.parametrize("packed", [False, True])
++@pytest.mark.parametrize(
++    "values",
++    [
++        [1, 2, 3, 4],
++        [1, 2],
++        [3, 4],
++        [5, 1, 2, 3, 4],
++        [1, 2, 3, 4, 5],
++        [3, 4, 1, 2],
++        [5, 3, 4, 5, 1, 2, 6],
++        [5, 3, 7, 5, 1, 2, 6],
++        [6, 3, 4, 2],
++        [5, 6, 5],
++        [7],
++        [1, 3, 5, 7, 5, 3, 1],
++    ],
++)
++def test_async_reuse(packed, values):
++    t = Table()
++    f = Forecast(t, packed)
++    P = torch.tensor([[i, 10 + i] for i in [1, 2, 3, 4]])
++    actual = torch.tensor([[i, 10 + i] for i in values])
++    f.host[:4].copy_(P)
++    assert not f.consume(t, actual)
++    f.submit(t, 4, {"a": Run("a", 0, 0, 2), "b": Run("b", 2, 2, 2)})
++    f.host.zero_()
++    off = 1 if len(values) == 7 else 0
++    f.active = (Run("b", 2, off, 2), Run("a", 0, 2 + 2 * off, 2))
++    assert f.consume(t, actual)
++    for name, (_, host) in t._planes.items():
++        assert torch.equal(host[: len(actual)], t.gold[name][actual])
++        assert (host[len(actual) :] == 255).all()
++    assert sorted(t.read) == sorted(
++        set(P.flatten().tolist() + actual.flatten().tolist())
++    )
++    assert f.pending is None
++
++
++def test_no_stale_ticket_on_failure():
++    t = Table()
++    f = Forecast(t, True)
++    f.host.fill_(1000)
++    f.submit(t, 1, {})
++    assert not f.consume(t, torch.tensor([[1, 2]]))
++    assert f.pending is None
++
++
++def test_plan():
++    b = SimpleNamespace(
++        has_prefill=True,
++        num_draft_tokens=0,
++        num_reqs=3,
++        num_scheduled_tokens=[1, 2, 1],
++        is_prefilling_np=[False, True, True],
++        num_computed_prefill_tokens_np=[4, 1, 0],
++        prefill_len_np=[4, 4, 8],
++        req_ids=["dec", "a", "b"],
++        query_start_loc_np=[0, 1, 3, 4],
++        idx_mapping_np=np.array([1, 0, 2]),
++    )
++    states = SimpleNamespace(
++        all_token_ids=SimpleNamespace(gpu=torch.arange(30).view(3, 10))
++    )
++    active, (tokens, offsets, ctx, runs) = plan(b, states, 2, -1)
++    assert tokens.tolist() == [3, 21]
++    assert offsets.tolist() == [0, 1, 2]
++    assert ctx.tolist() == [[1, 2], [-1, 20]]
++    assert active[0].offset == 1 and runs["b"].offset == 1
++    b.num_draft_tokens = 1
++    assert plan(b, states, 2, -1) == ((), None)
++    b.has_prefill = False
++    assert plan(b, states, 2, -1) == ((), None)

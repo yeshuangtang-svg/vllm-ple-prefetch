@@ -1,0 +1,9 @@
+vllm:prefix_cache_hits_total{engine="0",model_name="plelab"} 0.0
+vllm:num_preemptions_total{engine="0",model_name="plelab"} 0.0
+vllm:prompt_tokens_total{engine="0",model_name="plelab"} 846720.0
+vllm:generation_tokens_total{engine="0",model_name="plelab"} 7800.0
+vllm:request_success_total{engine="0",finished_reason="stop",model_name="plelab"} 0.0
+vllm:request_success_total{engine="0",finished_reason="length",model_name="plelab"} 555.0
+vllm:request_success_total{engine="0",finished_reason="abort",model_name="plelab"} 0.0
+vllm:request_success_total{engine="0",finished_reason="error",model_name="plelab"} 0.0
+vllm:request_success_total{engine="0",finished_reason="repetition",model_name="plelab"} 0.0

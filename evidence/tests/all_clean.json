@@ -1,0 +1,1010 @@
+[
+ {
+  "test": "test_ple_metadata_preserves_request_and_token_order[spec-padding-False-cpu]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.695",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_metadata_preserves_request_and_token_order[spec-padding-False-cuda]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "3.652",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_metadata_preserves_request_and_token_order[spec-padding-True-cpu]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.658",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_metadata_preserves_request_and_token_order[spec-padding-True-cuda]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.612",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_metadata_preserves_request_and_token_order[mixed-padding-False-cpu]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.642",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_metadata_preserves_request_and_token_order[mixed-padding-False-cuda]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.759",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_metadata_preserves_request_and_token_order[mixed-padding-True-cpu]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.660",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_metadata_preserves_request_and_token_order[mixed-padding-True-cuda]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.596",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_metadata_preserves_request_and_token_order[non-spec-False-cpu]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.610",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_metadata_preserves_request_and_token_order[non-spec-False-cuda]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.024",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_metadata_preserves_request_and_token_order[non-spec-True-cpu]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.554",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_metadata_preserves_request_and_token_order[non-spec-True-cuda]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.556",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_shard_overlap_and_copy",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.524",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_shard_copy_is_a_noop_without_overlap",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.522",
+  "result": "passed"
+ },
+ {
+  "test": "test_ngram_embedding_loads_shards_and_ignores_legacy_token_lookup",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.496",
+  "result": "passed"
+ },
+ {
+  "test": "test_pool_ple_requires_complete_unique_local_rows[complete]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.543",
+  "result": "passed"
+ },
+ {
+  "test": "test_pool_ple_requires_complete_unique_local_rows[missing]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.498",
+  "result": "passed"
+ },
+ {
+  "test": "test_pool_ple_requires_complete_unique_local_rows[duplicate]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.534",
+  "result": "passed"
+ },
+ {
+  "test": "test_pool_ple_requires_complete_unique_local_rows[missing_scale]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.506",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_pool_blocks_weight_reload_before_mutation[True]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.551",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_pool_blocks_weight_reload_before_mutation[False]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.521",
+  "result": "passed"
+ },
+ {
+  "test": "test_ngram_embedding_loads_fp8_shards_and_global_scale",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.500",
+  "result": "passed"
+ },
+ {
+  "test": "test_nvfp4_ple_loads_streamed_shards_across_etp_boundaries[0]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "29.694",
+  "result": "passed"
+ },
+ {
+  "test": "test_nvfp4_ple_loads_streamed_shards_across_etp_boundaries[1]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.423",
+  "result": "passed"
+ },
+ {
+  "test": "test_nvfp4_ple_rejects_missing_global_scale",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.925",
+  "result": "passed"
+ },
+ {
+  "test": "test_nvfp4_ple_resolves_from_mixed_precision_quantized_layers",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.481",
+  "result": "passed"
+ },
+ {
+  "test": "test_nvfp4_ple_cuda_lookup_and_graph_replay[False]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "5.046",
+  "result": "passed"
+ },
+ {
+  "test": "test_nvfp4_ple_cuda_lookup_and_graph_replay[True]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.359",
+  "result": "passed"
+ },
+ {
+  "test": "test_etp_lookup_gathers_and_returns_dp_local_rows[0-2]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.833",
+  "result": "passed"
+ },
+ {
+  "test": "test_etp_lookup_gathers_and_returns_dp_local_rows[1-3]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.722",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_fp8_embedding_dequantizes_in_ple_layer",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.806",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_fp8_embedding_rejects_missing_global_scale",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.696",
+  "result": "passed"
+ },
+ {
+  "test": "test_pinned_ple_post_load_validates_scale_without_staging[False-False]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.711",
+  "result": "passed"
+ },
+ {
+  "test": "test_pinned_ple_post_load_validates_scale_without_staging[False-True]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.605",
+  "result": "passed"
+ },
+ {
+  "test": "test_pinned_ple_post_load_validates_scale_without_staging[True-False]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.720",
+  "result": "passed"
+ },
+ {
+  "test": "test_pinned_ple_post_load_validates_scale_without_staging[True-True]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.830",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_fp8_embedding_uses_int8_for_parallel_reduce",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.653",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_fp8_embedding_respects_checkpoint_shard_exclusions",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.663",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_embedding_falls_back_for_unsupported_quantization_configs[modelopt-nvfp4]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.816",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_embedding_falls_back_for_unsupported_quantization_configs[online-fp8]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.662",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_embedding_falls_back_for_unsupported_quantization_configs[compressed-tensors]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.680",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_embedding_respects_modelopt_exclusion",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.763",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_embedding_respects_inc_layer_config",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.658",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_embedding_is_unquantized_under_quark",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.607",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_embedding_dtype_overrides_modelopt_exclusion",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.697",
+  "result": "passed"
+ },
+ {
+  "test": "test_pinned_embedding_finalize_prefetch_optionally_reduces_output[False-dtype0]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.712",
+  "result": "passed"
+ },
+ {
+  "test": "test_pinned_embedding_finalize_prefetch_optionally_reduces_output[False-dtype1]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.719",
+  "result": "passed"
+ },
+ {
+  "test": "test_pinned_embedding_finalize_prefetch_optionally_reduces_output[True-dtype0]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.642",
+  "result": "passed"
+ },
+ {
+  "test": "test_pinned_embedding_finalize_prefetch_optionally_reduces_output[True-dtype1]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.732",
+  "result": "passed"
+ },
+ {
+  "test": "test_pinned_embedding_finalize_prefetch_requires_prior_start_prefetch",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.689",
+  "result": "passed"
+ },
+ {
+  "test": "test_pinned_embedding_finalize_requires_prior_start_prefetch",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.652",
+  "result": "passed"
+ },
+ {
+  "test": "test_pinned_fp8_embedding_uses_int8_for_parallel_reduce",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.717",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_device_embedding_allocates_on_active_device",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.668",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_pinned_embedding_loads_on_cpu_and_looks_up_through_uva[False]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.090",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_pinned_embedding_loads_on_cpu_and_looks_up_through_uva[True]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.785",
+  "result": "passed"
+ },
+ {
+  "test": "test_pinned_embedding_start_prefetch_allocates_lazily",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.643",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_fp8_embedding_supports_mixed_precision_config[model.language_model.layers.1.ple.ple_embedding.ngram_embedding]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.659",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_fp8_embedding_supports_mixed_precision_config[*.ngram_embedding]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.693",
+  "result": "passed"
+ },
+ {
+  "test": "test_ple_pool_checkpoint_shards_and_cuda_graph[nvlink-False]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.685",
+  "result": "skipped"
+ },
+ {
+  "test": "test_ple_pool_checkpoint_shards_and_cuda_graph[rdma-False]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "35.191",
+  "result": "failure"
+ },
+ {
+  "test": "test_ple_pool_checkpoint_shards_and_cuda_graph[rdma-True]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "17.550",
+  "result": "failure"
+ },
+ {
+  "test": "test_host_staged_ple_matches_resident_table_under_graph_replay[disk-bf16]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.294",
+  "result": "passed"
+ },
+ {
+  "test": "test_host_staged_ple_matches_resident_table_under_graph_replay[disk-fp8]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.806",
+  "result": "passed"
+ },
+ {
+  "test": "test_host_staged_ple_matches_resident_table_under_graph_replay[disk-nvfp4]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.833",
+  "result": "passed"
+ },
+ {
+  "test": "test_host_staged_ple_matches_resident_table_under_graph_replay[host_memory-bf16]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.701",
+  "result": "passed"
+ },
+ {
+  "test": "test_host_staged_ple_matches_resident_table_under_graph_replay[host_memory-fp8]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.748",
+  "result": "passed"
+ },
+ {
+  "test": "test_host_staged_ple_matches_resident_table_under_graph_replay[host_memory-nvfp4]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.716",
+  "result": "passed"
+ },
+ {
+  "test": "test_host_staged_ple_matches_resident_table_under_graph_replay[pageable-bf16]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.544",
+  "result": "passed"
+ },
+ {
+  "test": "test_host_staged_ple_matches_resident_table_under_graph_replay[async-bf16]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.079",
+  "result": "passed"
+ },
+ {
+  "test": "test_host_staged_ple_matches_resident_table_under_graph_replay[packed-nvfp4]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.705",
+  "result": "passed"
+ },
+ {
+  "test": "test_host_staged_ple_matches_resident_table_under_graph_replay[packed-fp8]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.703",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_offload_rejects_shards_it_cannot_serve_from_files[dtype]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.645",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_offload_rejects_shards_it_cannot_serve_from_files[missing_shard]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.703",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_offload_rejects_shards_it_cannot_serve_from_files[copied]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.683",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_reuses_verified_rows_after_reordering[async]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.667",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_reuses_verified_rows_after_reordering[packed]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.619",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_read_failure_retries_live_ids",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.699",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_plans_only_known_prompt_tokens",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.708",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_exact_and_prefix[async]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.718",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_exact_and_prefix[packed]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.675",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_suffix[False]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.589",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_suffix[True]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.717",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_aborted_step",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.583",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_direct_io_read_and_recovery[False]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.716",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_direct_io_read_and_recovery[True]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.623",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_direct_io_matches_buffered",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.617",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_direct_io_boundary",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.434",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_direct_io_unsupported_filesystem",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.711",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_requires_disk_offload",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.610",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_offload_fails_closed_on_truncation_and_reload",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.688",
+  "result": "passed"
+ },
+ {
+  "test": "test_host_memory_ple_stages_owned_rows[0-bf16]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.610",
+  "result": "passed"
+ },
+ {
+  "test": "test_host_memory_ple_stages_owned_rows[0-fp8]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.614",
+  "result": "passed"
+ },
+ {
+  "test": "test_host_memory_ple_stages_owned_rows[1-bf16]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.727",
+  "result": "passed"
+ },
+ {
+  "test": "test_host_memory_ple_stages_owned_rows[1-fp8]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.671",
+  "result": "passed"
+ },
+ {
+  "test": "test_cpu_offload_without_uva_uses_host_memory_table[False]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.559",
+  "result": "passed"
+ },
+ {
+  "test": "test_cpu_offload_without_uva_uses_host_memory_table[True]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.575",
+  "result": "passed"
+ },
+ {
+  "test": "test_dilated_ple_spec_state_rolls_back_before_next_forward",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.638",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_ngram_ids_correctness[single-token]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.671",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_ngram_ids_correctness[bigram-only]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.888",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_ngram_ids_correctness[power-of-two]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.751",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_ngram_ids_correctness[empty-request]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.630",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_ngram_ids_correctness[trailing-padded-requests]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.643",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_ngram_ids_correctness[three-requests]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.696",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_ngram_ids_correctness[six-requests]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.859",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_ngram_ids_correctness[four-gram]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.221",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_ngram_ids_correctness[int64-overflow]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.684",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_ngram_ids_correctness[large-int32-ids]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.632",
+  "result": "passed"
+ },
+ {
+  "test": "test_ngram_prefetch_ids_outlive_start_prefetch",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.723",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-fused-decode-single-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.029",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-fused-decode-single-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.982",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-fused-decode-padded-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.747",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-fused-decode-padded-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.837",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-fused-prefill-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.268",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-fused-prefill-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.611",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-fused-prefill-strided-state-indices-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "2.721",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-fused-prefill-strided-state-indices-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.676",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-fused-spec-graph-padded-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.339",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-fused-spec-graph-padded-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.446",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-fused-mixed-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "2.274",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-fused-mixed-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "2.678",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-fused-mixed-varied-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.756",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-fused-mixed-varied-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "2.112",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-unfused-decode-single-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.903",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-unfused-decode-single-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.041",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-unfused-decode-padded-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.993",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-unfused-decode-padded-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.918",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-unfused-prefill-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.778",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-unfused-prefill-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.366",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-unfused-prefill-strided-state-indices-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.983",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-unfused-prefill-strided-state-indices-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.993",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-unfused-spec-graph-padded-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.963",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-unfused-spec-graph-padded-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.991",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-unfused-mixed-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.757",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-unfused-mixed-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.428",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-unfused-mixed-varied-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.408",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[nvidia-unfused-mixed-varied-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.450",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[amd-fused-decode-single-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.850",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[amd-fused-decode-single-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.965",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[amd-fused-decode-padded-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.627",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[amd-fused-decode-padded-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.622",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[amd-fused-prefill-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.678",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[amd-fused-prefill-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.676",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[amd-fused-prefill-strided-state-indices-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.653",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[amd-fused-prefill-strided-state-indices-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.696",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[amd-fused-spec-graph-padded-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.681",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[amd-fused-spec-graph-padded-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.186",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[amd-fused-mixed-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.233",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[amd-fused-mixed-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.673",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[amd-fused-mixed-varied-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.622",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_conv_correctness[amd-fused-mixed-varied-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.705",
+  "result": "passed"
+ },
+ {
+  "test": "test_prefill_exports_conv_window_at_checkpoint[nvidia-decode-prefill-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "2.420",
+  "result": "passed"
+ },
+ {
+  "test": "test_prefill_exports_conv_window_at_checkpoint[nvidia-decode-prefill-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "3.070",
+  "result": "passed"
+ },
+ {
+  "test": "test_prefill_exports_conv_window_at_checkpoint[nvidia-mixed-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.694",
+  "result": "passed"
+ },
+ {
+  "test": "test_prefill_exports_conv_window_at_checkpoint[nvidia-mixed-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.661",
+  "result": "passed"
+ },
+ {
+  "test": "test_prefill_exports_conv_window_at_checkpoint[amd-decode-prefill-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.670",
+  "result": "passed"
+ },
+ {
+  "test": "test_prefill_exports_conv_window_at_checkpoint[amd-decode-prefill-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.698",
+  "result": "passed"
+ },
+ {
+  "test": "test_prefill_exports_conv_window_at_checkpoint[amd-mixed-SD]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.418",
+  "result": "passed"
+ },
+ {
+  "test": "test_prefill_exports_conv_window_at_checkpoint[amd-mixed-DS]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.304",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_gate_correctness[1-False]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.313",
+  "result": "passed"
+ },
+ {
+  "test": "test_fused_gate_correctness[64-True]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.643",
+  "result": "passed"
+ },
+ {
+  "test": "test_amd_fp8_embedding_loads_checkpoint_shards_and_global_scale[cpu-resident]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.636",
+  "result": "passed"
+ },
+ {
+  "test": "test_amd_fp8_embedding_loads_checkpoint_shards_and_global_scale[gpu-resident]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.638",
+  "result": "passed"
+ },
+ {
+  "test": "test_amd_fp8_embedding_loads_checkpoint_shards_and_global_scale[gpu-offloaded]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.598",
+  "result": "passed"
+ },
+ {
+  "test": "test_amd_pinned_embedding_prefetch_machinery_is_lazy",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.622",
+  "result": "passed"
+ },
+ {
+  "test": "test_amd_pinned_embedding_output_written_under_cudagraph_capture[bf16]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "1.895",
+  "result": "passed"
+ },
+ {
+  "test": "test_amd_pinned_embedding_output_written_under_cudagraph_capture[fp8]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.750",
+  "result": "passed"
+ },
+ {
+  "test": "test_amd_ngram_embedding_matches_reference[two-requests]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.836",
+  "result": "passed"
+ },
+ {
+  "test": "test_amd_ngram_embedding_matches_reference[empty-request]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.654",
+  "result": "passed"
+ }
+]

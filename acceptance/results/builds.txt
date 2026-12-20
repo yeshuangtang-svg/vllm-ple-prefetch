@@ -1,0 +1,23 @@
+Trees main, pr, packed (same tree for async)
+599acb9133312332c384f3b9eaa57a92a02cf524
+8120188e044bbb6c22f2a5d944e99b74765dd396
+076f2ed5c2485f6270af60bc8ae108d11126719a
+Binary fingerprints in order main, pr, packed
+a3f30697136876f4f8c5d60556cb9dfb4e0da22985837659332f8ff203a76e81  vllm/_C_stable_libtorch.abi3.so
+12ab3685d23f65c6c9e23fbaef40c8ec266ad4f5b739a76c281cf7bc243245ad  vllm/_moe_C_stable_libtorch.abi3.so
+0dc21e1edc9a7e6aafb2309cc489ea9a91e61f5c28a5467844372b9e2b1f087a  vllm/fs_io_C.abi3.so
+3e22c898b161bcfb6ab4dd73462b28e4b0697373222bbe37fce68ab687de9ff9  vllm/_C_stable_libtorch.abi3.so
+375d1dae613e1b0e4c4c9d9976123579044a805682478f2b0fa583984987f502  vllm/_moe_C_stable_libtorch.abi3.so
+93fb9e2a25e7ebf546f74e380d10644130fa90a6ee6515716e25b1a38252b12f  vllm/fs_io_C.abi3.so
+2cdf3c617bdc3024993756fdf4f80868b3efa6326ed81576e55483d045275be7  vllm/_C_stable_libtorch.abi3.so
+00e9640ef5404ee6902bc9d180d063949bdd0b5355a5e50e78712e120121e78c  vllm/_moe_C_stable_libtorch.abi3.so
+3d74db9683b6d7cd89249f1e33b145f94006b99f749a39d9c81663a009dd24b6  vllm/fs_io_C.abi3.so
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 24s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 08s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 23s
+runner digests
+78763e9524f804b63b0e4fc17a1317b1f10795742c0b4c5672b5d41ff4c01843  kit/run.sh
+f11be16e25087cb503950f48dc0c11223ab58470b767c19a76132e499f813a50  kit/work.py
+7596a1665e096ef1c71dd8670d3630afc4e6e626555f3b45f64e3c864ba01780  kit/serve.py
+948194e74c8170e86dae178f3e6fb449bdac31de0f2ea98c6bb0935cfed52e88  kit/shards.py
+afb60dcd0da07ec2a42fa8a499b966c03f79ec014082843efb87f4d997562571  kit/resident.py

@@ -1,0 +1,27 @@
+{
+  "pr": {
+    "rev": "781b1a7880c5ff62db0ff0cc49a4b27a161acb55",
+    "checked": 4104,
+    "discrepancies": []
+  },
+  "plain": {
+    "rev": "28813522cd95f1b49abcffa2d9a47616b507893e",
+    "checked": 4531,
+    "discrepancies": []
+  },
+  "first": {
+    "rev": "c10cd9a4e05ed8c223a22c921bcbd24c4783dc6c",
+    "checked": 4532,
+    "discrepancies": []
+  },
+  "p28": {
+    "rev": "1ebd407ddf5b08334d19e28455a585b2356e4684",
+    "checked": 4533,
+    "discrepancies": []
+  },
+  "clean": {
+    "rev": "1ebd407ddf5b08334d19e28455a585b2356e4684",
+    "checked": 4533,
+    "discrepancies": []
+  }
+}

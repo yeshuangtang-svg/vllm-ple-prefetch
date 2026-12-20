@@ -1,0 +1,17 @@
+-- CUDA target architectures: 8.0
+-- CUDA target architectures: 8.0
+[4/376] Building CXX object CMakeFiles/fs_io_C.dir/csrc/ple_aio.cpp.o
+[361/376] Linking CXX shared module spinloop.abi3.so
+[362/376] Linking CXX shared module fs_io_C.abi3.so
+[364/376] Linking CXX shared module cumem_allocator.abi3.so
+[365/376] Linking CXX shared module _moe_C_stable_libtorch.abi3.so
+[366/376] Linking CXX shared module _C_stable_libtorch.abi3.so
+[367/376] Linking CXX shared module vllm-flash-attn/_vllm_fa2_C.abi3.so
+[376/376] Linking CXX shared module vllm-flash-attn/_vllm_fa3_C.abi3.so
+copying build/lib.linux-x86_64-cpython-314/vllm/cumem_allocator.abi3.so -> vllm
+copying build/lib.linux-x86_64-cpython-314/vllm/spinloop.abi3.so -> vllm
+copying build/lib.linux-x86_64-cpython-314/vllm/fs_io_C.abi3.so -> vllm
+copying build/lib.linux-x86_64-cpython-314/vllm/vllm_flash_attn/_vllm_fa2_C.abi3.so -> vllm/vllm_flash_attn
+copying build/lib.linux-x86_64-cpython-314/vllm/vllm_flash_attn/_vllm_fa3_C.abi3.so -> vllm/vllm_flash_attn
+copying build/lib.linux-x86_64-cpython-314/vllm/_C_stable_libtorch.abi3.so -> vllm
+copying build/lib.linux-x86_64-cpython-314/vllm/_moe_C_stable_libtorch.abi3.so -> vllm

@@ -1,0 +1,17 @@
+(APIServer pid=698623) INFO 12-19 15:06:57 [vllm.py:1787] Resolved Engram configuration: EngramConfig(cpu_offload=True, disk_offload=True, disk_prefetch='async', embedding_across_dp=False, dp_shared_memory=False, use_thp=False, peer_group_size=0, peer_group_transport='nvlink', peer_group_fetch='sync', peer_group_rdma_inflight=8, peer_group_thp_dir=None, peer_group_store=None)
+(Worker_TP0 pid=702448) INFO 12-19 15:08:09 [qwen_gdn_linear_attn.py:556] Using Triton/FLA GDN prefill kernel (requested=triton, head_k_dim=128).
+(Worker_TP0 pid=702448) INFO 12-19 15:09:13 [breakable_cudagraph.py:302] Breakable CUDA graph enabled
+(Worker_TP1 pid=702449) INFO 12-19 15:09:16 [model_runner.py:1331] Graph capturing finished in 4 secs, took 1.11 GiB
+(Worker_TP0 pid=702448) INFO 12-19 15:09:16 [model_runner.py:1331] Graph capturing finished in 4 secs, took 1.11 GiB
+(EngineCore pid=701568) INFO 12-19 15:09:45 [vllm.py:1787] Resolved Engram configuration: EngramConfig(cpu_offload=True, disk_offload=True, disk_prefetch='async', embedding_across_dp=False, dp_shared_memory=False, use_thp=False, peer_group_size=0, peer_group_transport='nvlink', peer_group_fetch='sync', peer_group_rdma_inflight=8, peer_group_thp_dir=None, peer_group_store=None)
+launch buf2_basync first basync 15:06:36
+buf2_basync O_DIRECT shards []
+ready buf2_basync 15:10:14
+block rep buf2_basync -2 15:12:17
+block rep buf2_basync -1 15:14:23
+block rep buf2_basync 0 15:16:28
+block rep buf2_basync 1 15:18:07
+block rep buf2_basync 2 15:20:32
+block rep buf2_basync 3 15:22:31
+preemptions 0.0
+VERIFIED buf2_basync

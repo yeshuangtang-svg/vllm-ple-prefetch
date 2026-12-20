@@ -1,0 +1,148 @@
+2026-12-19T22:57:20+08:00 launching main 1
+main-1 O_DIRECT shards []
+23:00:36 main-1 repetition -2 done
+23:01:48 main-1 repetition -1 done
+23:03:00 main-1 repetition 0 done
+23:04:11 main-1 repetition 1 done
+23:05:21 main-1 repetition 2 done
+23:06:33 main-1 repetition 3 done
+23:07:44 main-1 repetition 4 done
+23:08:56 main-1 repetition 5 done
+preemptions 0.0
+VERIFIED main-1
+2026-12-19T23:09:02+08:00 launching pr 1
+pr-1 O_DIRECT shards [11, 11]
+23:12:03 pr-1 repetition -2 done
+23:12:50 pr-1 repetition -1 done
+23:13:38 pr-1 repetition 0 done
+23:14:26 pr-1 repetition 1 done
+23:15:14 pr-1 repetition 2 done
+23:16:00 pr-1 repetition 3 done
+23:16:47 pr-1 repetition 4 done
+23:17:33 pr-1 repetition 5 done
+preemptions 0.0
+VERIFIED pr-1
+2026-12-19T23:17:39+08:00 launching packed 1
+packed-1 O_DIRECT shards [11, 11]
+23:20:34 packed-1 repetition -2 done
+23:21:14 packed-1 repetition -1 done
+23:21:53 packed-1 repetition 0 done
+23:22:34 packed-1 repetition 1 done
+23:23:15 packed-1 repetition 2 done
+23:23:57 packed-1 repetition 3 done
+23:24:37 packed-1 repetition 4 done
+23:25:17 packed-1 repetition 5 done
+preemptions 0.0
+VERIFIED packed-1
+2026-12-19T23:25:23+08:00 launching async 1
+async-1 O_DIRECT shards [11, 11]
+23:28:09 async-1 repetition -2 done
+23:28:51 async-1 repetition -1 done
+23:29:33 async-1 repetition 0 done
+23:30:15 async-1 repetition 1 done
+23:30:57 async-1 repetition 2 done
+23:31:39 async-1 repetition 3 done
+23:32:20 async-1 repetition 4 done
+23:33:00 async-1 repetition 5 done
+preemptions 0.0
+VERIFIED async-1
+2026-12-19T23:33:06+08:00 launching pr 2
+pr-2 O_DIRECT shards [11, 11]
+23:35:57 pr-2 repetition -2 done
+23:36:44 pr-2 repetition -1 done
+23:37:31 pr-2 repetition 0 done
+23:38:17 pr-2 repetition 1 done
+23:39:06 pr-2 repetition 2 done
+23:39:52 pr-2 repetition 3 done
+23:40:39 pr-2 repetition 4 done
+23:41:27 pr-2 repetition 5 done
+preemptions 0.0
+VERIFIED pr-2
+2026-12-19T23:41:33+08:00 launching async 2
+async-2 O_DIRECT shards [11, 11]
+23:44:16 async-2 repetition -2 done
+23:44:57 async-2 repetition -1 done
+23:45:38 async-2 repetition 0 done
+23:46:20 async-2 repetition 1 done
+23:47:01 async-2 repetition 2 done
+23:47:45 async-2 repetition 3 done
+23:48:27 async-2 repetition 4 done
+23:49:08 async-2 repetition 5 done
+preemptions 0.0
+VERIFIED async-2
+2026-12-19T23:49:14+08:00 launching packed 2
+packed-2 O_DIRECT shards [11, 11]
+23:52:04 packed-2 repetition -2 done
+23:52:45 packed-2 repetition -1 done
+23:53:24 packed-2 repetition 0 done
+23:54:05 packed-2 repetition 1 done
+23:54:46 packed-2 repetition 2 done
+23:55:26 packed-2 repetition 3 done
+23:56:07 packed-2 repetition 4 done
+23:56:47 packed-2 repetition 5 done
+preemptions 0.0
+VERIFIED packed-2
+2026-12-19T23:56:53+08:00 launching main 2
+main-2 O_DIRECT shards []
+00:00:17 main-2 repetition -2 done
+00:01:29 main-2 repetition -1 done
+00:02:42 main-2 repetition 0 done
+00:03:53 main-2 repetition 1 done
+00:05:05 main-2 repetition 2 done
+00:06:14 main-2 repetition 3 done
+00:07:26 main-2 repetition 4 done
+00:08:37 main-2 repetition 5 done
+preemptions 0.0
+VERIFIED main-2
+2026-12-20T00:08:43+08:00 launching packed 3
+packed-3 O_DIRECT shards [11, 11]
+SSD retry packed-3 64k -2 0 [(389120, 84250624), (454656, 4096)]
+SSD retry packed-3 128k -2 0 [(675840, 737280), (544768, 52088832)]
+00:12:01 packed-3 repetition -2 done
+00:12:42 packed-3 repetition -1 done
+00:13:23 packed-3 repetition 0 done
+00:14:02 packed-3 repetition 1 done
+00:14:42 packed-3 repetition 2 done
+00:15:23 packed-3 repetition 3 done
+00:16:03 packed-3 repetition 4 done
+00:16:43 packed-3 repetition 5 done
+preemptions 0.0
+VERIFIED packed-3
+2026-12-20T00:16:49+08:00 launching main 3
+main-3 O_DIRECT shards []
+00:20:16 main-3 repetition -2 done
+00:21:27 main-3 repetition -1 done
+00:22:39 main-3 repetition 0 done
+00:23:47 main-3 repetition 1 done
+00:24:57 main-3 repetition 2 done
+00:26:07 main-3 repetition 3 done
+00:27:16 main-3 repetition 4 done
+00:28:25 main-3 repetition 5 done
+preemptions 0.0
+VERIFIED main-3
+2026-12-20T00:28:31+08:00 launching async 3
+async-3 O_DIRECT shards [11, 11]
+00:31:25 async-3 repetition -2 done
+00:32:07 async-3 repetition -1 done
+00:32:48 async-3 repetition 0 done
+00:33:30 async-3 repetition 1 done
+00:34:11 async-3 repetition 2 done
+00:34:53 async-3 repetition 3 done
+00:35:35 async-3 repetition 4 done
+00:36:17 async-3 repetition 5 done
+preemptions 0.0
+VERIFIED async-3
+2026-12-20T00:36:22+08:00 launching pr 3
+pr-3 O_DIRECT shards [11, 11]
+00:39:04 pr-3 repetition -2 done
+00:39:51 pr-3 repetition -1 done
+00:40:38 pr-3 repetition 0 done
+00:41:24 pr-3 repetition 1 done
+00:42:10 pr-3 repetition 2 done
+00:42:56 pr-3 repetition 3 done
+00:43:41 pr-3 repetition 4 done
+00:44:27 pr-3 repetition 5 done
+preemptions 0.0
+VERIFIED pr-3
+resident bytes per GPU 9663676416 ['688fe9bd53fba75a305b2c45f9af619b5170e7b8a72815e171b5137e28257673', 'c4ce98f200e75b63fc43cba95f3bdfe142d808fd469a2d3948e3c822b8756480']
+sample check passed

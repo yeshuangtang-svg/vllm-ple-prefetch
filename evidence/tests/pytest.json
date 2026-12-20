@@ -1,0 +1,13 @@
+{
+ "cpu11": "19 passed, 149 deselected, 1 warning in 12.80s",
+ "all_clean": "2 failed, 165 passed, 1 skipped, 3 warnings in 240.89s (0:04:00)",
+ "reg_main": "11 passed, 139 deselected, 2 warnings in 11.54s",
+ "all_main": "2 failed, 147 passed, 1 skipped, 2 warnings in 157.26s (0:02:37)",
+ "firstgpu": "24 passed, 139 deselected, 2 warnings in 21.44s",
+ "disk_clean": "83 passed in 52.67s",
+ "sm80_first": "160 passed, 3 deselected, 2 warnings in 110.45s (0:01:50)",
+ "sm80_clean": "165 passed, 3 deselected, 2 warnings in 116.41s (0:01:56)",
+ "firstcpu": "14 passed, 149 deselected, 1 warning in 10.19s",
+ "all_first": "2 failed, 160 passed, 1 skipped, 2 warnings in 164.08s (0:02:44)",
+ "reg_p28": "29 passed, 139 deselected, 2 warnings in 21.02s"
+}

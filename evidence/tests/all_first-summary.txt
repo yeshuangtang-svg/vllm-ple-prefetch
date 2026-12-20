@@ -1,0 +1,6 @@
+Running 163 items in this shard
+E     Value error, peer_group_size requires CUDA SM89+, TP=1, PP=1 and no elastic EP [type=value_error, input_value=ArgsKwargs((), {'model_co...ckpoint_shard1/peers')}), input_type=ArgsKwargs]
+E     Value error, peer_group_size requires CUDA SM89+, TP=1, PP=1 and no elastic EP [type=value_error, input_value=ArgsKwargs((), {'model_co...ckpoint_shard2/peers')}), input_type=ArgsKwargs]
+FAILED tests/models/qwen4_exp/test_ple.py::test_ple_pool_checkpoint_shards_and_cuda_graph[rdma-False]
+FAILED tests/models/qwen4_exp/test_ple.py::test_ple_pool_checkpoint_shards_and_cuda_graph[rdma-True]
+2 failed, 160 passed, 1 skipped, 2 warnings in 164.08s (0:02:44)

@@ -1,0 +1,68 @@
+[
+ {
+  "test": "test_host_staged_ple_matches_resident_table_under_graph_replay[disk-bf16]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "3.440",
+  "result": "passed"
+ },
+ {
+  "test": "test_host_staged_ple_matches_resident_table_under_graph_replay[disk-fp8]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.542",
+  "result": "passed"
+ },
+ {
+  "test": "test_host_staged_ple_matches_resident_table_under_graph_replay[disk-nvfp4]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.601",
+  "result": "passed"
+ },
+ {
+  "test": "test_host_staged_ple_matches_resident_table_under_graph_replay[host_memory-bf16]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.505",
+  "result": "passed"
+ },
+ {
+  "test": "test_host_staged_ple_matches_resident_table_under_graph_replay[host_memory-fp8]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.552",
+  "result": "passed"
+ },
+ {
+  "test": "test_host_staged_ple_matches_resident_table_under_graph_replay[host_memory-nvfp4]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.576",
+  "result": "passed"
+ },
+ {
+  "test": "test_host_staged_ple_matches_resident_table_under_graph_replay[pageable-bf16]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.607",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_offload_rejects_shards_it_cannot_serve_from_files[dtype]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.552",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_offload_rejects_shards_it_cannot_serve_from_files[missing_shard]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.565",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_offload_rejects_shards_it_cannot_serve_from_files[copied]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.546",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_offload_fails_closed_on_truncation_and_reload",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.536",
+  "result": "passed"
+ }
+]

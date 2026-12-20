@@ -1,0 +1,190 @@
+[
+  {
+    "tag": "long01",
+    "rank": 0,
+    "same_history": true,
+    "rows": {
+      "n": [
+        11,
+        11
+      ],
+      "first_diff": null,
+      "equal": true
+    },
+    "first_id_difference": null,
+    "logits": {
+      "n": [
+        11,
+        11
+      ],
+      "first_diff": 1,
+      "equal": false
+    },
+    "nan": false,
+    "topk": {
+      "n": [
+        110,
+        110
+      ],
+      "first_diff": 1,
+      "equal": false
+    },
+    "direct": {
+      "n": [
+        0,
+        11
+      ],
+      "first_diff": 1,
+      "equal": false
+    },
+    "hits": {
+      "n": [
+        0,
+        3
+      ],
+      "first_diff": 1,
+      "equal": false
+    }
+  },
+  {
+    "tag": "long01",
+    "rank": 1,
+    "same_history": true,
+    "rows": {
+      "n": [
+        11,
+        11
+      ],
+      "first_diff": null,
+      "equal": true
+    },
+    "first_id_difference": null,
+    "logits": {
+      "n": [
+        11,
+        11
+      ],
+      "first_diff": 1,
+      "equal": false
+    },
+    "nan": false,
+    "topk": {
+      "n": [
+        110,
+        110
+      ],
+      "first_diff": 1,
+      "equal": false
+    },
+    "direct": {
+      "n": [
+        0,
+        11
+      ],
+      "first_diff": 1,
+      "equal": false
+    },
+    "hits": {
+      "n": [
+        0,
+        3
+      ],
+      "first_diff": 1,
+      "equal": false
+    }
+  },
+  {
+    "tag": "long02",
+    "rank": 0,
+    "same_history": true,
+    "rows": {
+      "n": [
+        23,
+        23
+      ],
+      "first_diff": null,
+      "equal": true
+    },
+    "first_id_difference": null,
+    "logits": {
+      "n": [
+        23,
+        23
+      ],
+      "first_diff": 1,
+      "equal": false
+    },
+    "nan": false,
+    "topk": {
+      "n": [
+        310,
+        310
+      ],
+      "first_diff": 1,
+      "equal": false
+    },
+    "direct": {
+      "n": [
+        0,
+        23
+      ],
+      "first_diff": 1,
+      "equal": false
+    },
+    "hits": {
+      "n": [
+        0,
+        15
+      ],
+      "first_diff": 1,
+      "equal": false
+    }
+  },
+  {
+    "tag": "long02",
+    "rank": 1,
+    "same_history": true,
+    "rows": {
+      "n": [
+        23,
+        23
+      ],
+      "first_diff": null,
+      "equal": true
+    },
+    "first_id_difference": null,
+    "logits": {
+      "n": [
+        23,
+        23
+      ],
+      "first_diff": 1,
+      "equal": false
+    },
+    "nan": false,
+    "topk": {
+      "n": [
+        310,
+        310
+      ],
+      "first_diff": 1,
+      "equal": false
+    },
+    "direct": {
+      "n": [
+        0,
+        23
+      ],
+      "first_diff": 1,
+      "equal": false
+    },
+    "hits": {
+      "n": [
+        0,
+        15
+      ],
+      "first_diff": 1,
+      "equal": false
+    }
+  }
+]

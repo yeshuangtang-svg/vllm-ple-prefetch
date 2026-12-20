@@ -1,0 +1,422 @@
+{
+  "servers": {
+    "r1_long_A": {
+      "expected": 210,
+      "metrics": {
+        "num_preemptions_total": 0.0,
+        "request_success_total": 210.0,
+        "prefix_cache_hits_total": 0.0,
+        "generation_tokens_total": 9296.0,
+        "prompt_tokens_total": 4530176.0
+      },
+      "err": [],
+      "cfg": {
+        "disk_offload": true
+      },
+      "staged": true
+    },
+    "r1_long_Bdirect": {
+      "expected": 105,
+      "metrics": {
+        "num_preemptions_total": 0.0,
+        "request_success_total": 105.0,
+        "prefix_cache_hits_total": 0.0,
+        "generation_tokens_total": 4648.0,
+        "prompt_tokens_total": 2265088.0
+      },
+      "err": [],
+      "cfg": {
+        "disk_offload": true,
+        "disk_offload_reader": "auto",
+        "disk_offload_threads": 16,
+        "disk_offload_queue_depth": 16,
+        "disk_offload_overlap": true
+      },
+      "staged": true
+    },
+    "r1_long_C": {
+      "expected": 105,
+      "metrics": {
+        "num_preemptions_total": 0.0,
+        "request_success_total": 105.0,
+        "prefix_cache_hits_total": 0.0,
+        "generation_tokens_total": 4648.0,
+        "prompt_tokens_total": 2265088.0
+      },
+      "err": [],
+      "cfg": {
+        "disk_offload": true,
+        "disk_direct_io": true,
+        "disk_prefetch": "async"
+      },
+      "staged": true
+    },
+    "r1_long_F": {
+      "expected": 210,
+      "metrics": {
+        "num_preemptions_total": 0.0,
+        "request_success_total": 210.0,
+        "prefix_cache_hits_total": 0.0,
+        "generation_tokens_total": 9296.0,
+        "prompt_tokens_total": 4530176.0
+      },
+      "err": [],
+      "cfg": {
+        "disk_offload": true,
+        "disk_prefetch": "packed"
+      },
+      "staged": true
+    },
+    "r1_long_P": {
+      "expected": 105,
+      "metrics": {
+        "num_preemptions_total": 0.0,
+        "request_success_total": 105.0,
+        "prefix_cache_hits_total": 0.0,
+        "generation_tokens_total": 4648.0,
+        "prompt_tokens_total": 2265088.0
+      },
+      "err": [],
+      "cfg": {
+        "disk_offload": true,
+        "disk_direct_io": true,
+        "disk_prefetch": "packed"
+      },
+      "staged": true
+    },
+    "r1_short_A": {
+      "expected": 555,
+      "metrics": {
+        "num_preemptions_total": 0.0,
+        "request_success_total": 555.0,
+        "prefix_cache_hits_total": 0.0,
+        "generation_tokens_total": 7800.0,
+        "prompt_tokens_total": 846720.0
+      },
+      "err": [],
+      "cfg": {
+        "disk_offload": true
+      },
+      "staged": true
+    },
+    "r1_short_Bdirect": {
+      "expected": 296,
+      "metrics": {
+        "num_preemptions_total": 0.0,
+        "request_success_total": 296.0,
+        "prefix_cache_hits_total": 0.0,
+        "generation_tokens_total": 4160.0,
+        "prompt_tokens_total": 451584.0
+      },
+      "err": [],
+      "cfg": {
+        "disk_offload": true,
+        "disk_offload_reader": "auto",
+        "disk_offload_threads": 16,
+        "disk_offload_queue_depth": 16,
+        "disk_offload_overlap": true
+      },
+      "staged": true
+    },
+    "r1_short_C": {
+      "expected": 296,
+      "metrics": {
+        "num_preemptions_total": 0.0,
+        "request_success_total": 296.0,
+        "prefix_cache_hits_total": 0.0,
+        "generation_tokens_total": 4160.0,
+        "prompt_tokens_total": 451584.0
+      },
+      "err": [],
+      "cfg": {
+        "disk_offload": true,
+        "disk_direct_io": true,
+        "disk_prefetch": "async"
+      },
+      "staged": true
+    },
+    "r1_short_F": {
+      "expected": 555,
+      "metrics": {
+        "num_preemptions_total": 0.0,
+        "request_success_total": 555.0,
+        "prefix_cache_hits_total": 0.0,
+        "generation_tokens_total": 7800.0,
+        "prompt_tokens_total": 846720.0
+      },
+      "err": [],
+      "cfg": {
+        "disk_offload": true,
+        "disk_prefetch": "packed"
+      },
+      "staged": true
+    },
+    "r1_short_P": {
+      "expected": 296,
+      "metrics": {
+        "num_preemptions_total": 0.0,
+        "request_success_total": 296.0,
+        "prefix_cache_hits_total": 0.0,
+        "generation_tokens_total": 4160.0,
+        "prompt_tokens_total": 451584.0
+      },
+      "err": [],
+      "cfg": {
+        "disk_offload": true,
+        "disk_direct_io": true,
+        "disk_prefetch": "packed"
+      },
+      "staged": true
+    },
+    "r2_long_A": {
+      "expected": 210,
+      "metrics": {
+        "num_preemptions_total": 0.0,
+        "request_success_total": 210.0,
+        "prefix_cache_hits_total": 0.0,
+        "generation_tokens_total": 9296.0,
+        "prompt_tokens_total": 4530176.0
+      },
+      "err": [],
+      "cfg": {
+        "disk_offload": true
+      },
+      "staged": true
+    },
+    "r2_long_Bdirect": {
+      "expected": 105,
+      "metrics": {
+        "num_preemptions_total": 0.0,
+        "request_success_total": 105.0,
+        "prefix_cache_hits_total": 0.0,
+        "generation_tokens_total": 4648.0,
+        "prompt_tokens_total": 2265088.0
+      },
+      "err": [],
+      "cfg": {
+        "disk_offload": true,
+        "disk_offload_reader": "auto",
+        "disk_offload_threads": 16,
+        "disk_offload_queue_depth": 16,
+        "disk_offload_overlap": true
+      },
+      "staged": true
+    },
+    "r2_long_C": {
+      "expected": 105,
+      "metrics": {
+        "num_preemptions_total": 0.0,
+        "request_success_total": 105.0,
+        "prefix_cache_hits_total": 0.0,
+        "generation_tokens_total": 4648.0,
+        "prompt_tokens_total": 2265088.0
+      },
+      "err": [],
+      "cfg": {
+        "disk_offload": true,
+        "disk_direct_io": true,
+        "disk_prefetch": "async"
+      },
+      "staged": true
+    },
+    "r2_long_F": {
+      "expected": 210,
+      "metrics": {
+        "num_preemptions_total": 0.0,
+        "request_success_total": 210.0,
+        "prefix_cache_hits_total": 0.0,
+        "generation_tokens_total": 9296.0,
+        "prompt_tokens_total": 4530176.0
+      },
+      "err": [],
+      "cfg": {
+        "disk_offload": true,
+        "disk_prefetch": "packed"
+      },
+      "staged": true
+    },
+    "r2_long_P": {
+      "expected": 105,
+      "metrics": {
+        "num_preemptions_total": 0.0,
+        "request_success_total": 105.0,
+        "prefix_cache_hits_total": 0.0,
+        "generation_tokens_total": 4648.0,
+        "prompt_tokens_total": 2265088.0
+      },
+      "err": [],
+      "cfg": {
+        "disk_offload": true,
+        "disk_direct_io": true,
+        "disk_prefetch": "packed"
+      },
+      "staged": true
+    },
+    "r2_short_A": {
+      "expected": 518,
+      "metrics": {
+        "num_preemptions_total": 0.0,
+        "request_success_total": 518.0,
+        "prefix_cache_hits_total": 0.0,
+        "generation_tokens_total": 7280.0,
+        "prompt_tokens_total": 790272.0
+      },
+      "err": [],
+      "cfg": {
+        "disk_offload": true
+      },
+      "staged": true
+    },
+    "r2_short_Bdirect": {
+      "expected": 259,
+      "metrics": {
+        "num_preemptions_total": 0.0,
+        "request_success_total": 259.0,
+        "prefix_cache_hits_total": 0.0,
+        "generation_tokens_total": 3640.0,
+        "prompt_tokens_total": 395136.0
+      },
+      "err": [],
+      "cfg": {
+        "disk_offload": true,
+        "disk_offload_reader": "auto",
+        "disk_offload_threads": 16,
+        "disk_offload_queue_depth": 16,
+        "disk_offload_overlap": true
+      },
+      "staged": true
+    },
+    "r2_short_C": {
+      "expected": 259,
+      "metrics": {
+        "num_preemptions_total": 0.0,
+        "request_success_total": 259.0,
+        "prefix_cache_hits_total": 0.0,
+        "generation_tokens_total": 3640.0,
+        "prompt_tokens_total": 395136.0
+      },
+      "err": [],
+      "cfg": {
+        "disk_offload": true,
+        "disk_direct_io": true,
+        "disk_prefetch": "async"
+      },
+      "staged": true
+    },
+    "r2_short_F": {
+      "expected": 518,
+      "metrics": {
+        "num_preemptions_total": 0.0,
+        "request_success_total": 518.0,
+        "prefix_cache_hits_total": 0.0,
+        "generation_tokens_total": 7280.0,
+        "prompt_tokens_total": 790272.0
+      },
+      "err": [],
+      "cfg": {
+        "disk_offload": true,
+        "disk_prefetch": "packed"
+      },
+      "staged": true
+    },
+    "r2_short_P": {
+      "expected": 259,
+      "metrics": {
+        "num_preemptions_total": 0.0,
+        "request_success_total": 259.0,
+        "prefix_cache_hits_total": 0.0,
+        "generation_tokens_total": 3640.0,
+        "prompt_tokens_total": 395136.0
+      },
+      "err": [],
+      "cfg": {
+        "disk_offload": true,
+        "disk_direct_io": true,
+        "disk_prefetch": "packed"
+      },
+      "staged": true
+    }
+  },
+  "serial": {
+    "A_F": {
+      "requests": 37,
+      "first": 37,
+      "exact": 37,
+      "tokens": 520,
+      "same": 520
+    },
+    "A_P": {
+      "requests": 37,
+      "first": 37,
+      "exact": 37,
+      "tokens": 520,
+      "same": 520
+    },
+    "A_C": {
+      "requests": 37,
+      "first": 37,
+      "exact": 37,
+      "tokens": 520,
+      "same": 520
+    },
+    "Bdirect_P": {
+      "requests": 37,
+      "first": 32,
+      "exact": 16,
+      "tokens": 520,
+      "same": 373
+    }
+  },
+  "concurrent": {
+    "A_short": {
+      "n": 37,
+      "variable": 24,
+      "overlap_P": 37
+    },
+    "A_long": {
+      "n": 15,
+      "variable": 10,
+      "overlap_P": 15
+    },
+    "Bdirect_short": {
+      "n": 37,
+      "variable": 23,
+      "overlap_P": 27
+    },
+    "Bdirect_long": {
+      "n": 15,
+      "variable": 9,
+      "overlap_P": 13
+    },
+    "C_short": {
+      "n": 37,
+      "variable": 21,
+      "overlap_P": 37
+    },
+    "C_long": {
+      "n": 15,
+      "variable": 8,
+      "overlap_P": 15
+    },
+    "F_short": {
+      "n": 37,
+      "variable": 23,
+      "overlap_P": 37
+    },
+    "F_long": {
+      "n": 15,
+      "variable": 11,
+      "overlap_P": 15
+    },
+    "P_short": {
+      "n": 37,
+      "variable": 22,
+      "overlap_P": 37
+    },
+    "P_long": {
+      "n": 15,
+      "variable": 9,
+      "overlap_P": 15
+    }
+  }
+}

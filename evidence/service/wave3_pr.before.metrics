@@ -1,0 +1,1 @@
+vllm:num_preemptions_total{engine="0",model_name="plelab"} 0.0

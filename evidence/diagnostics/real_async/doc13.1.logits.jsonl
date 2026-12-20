@@ -1,0 +1,3 @@
+{"sha": "2d78f054357045a446a5f3d42b98b343d95abd0cfd46ae491582da531f7a4b66", "shape": [1, 248320], "dtype": "torch.bfloat16", "at": 0, "n": [2048], "nan": 0}
+{"sha": "90f259f27023a642f1f83afcfcb92ac736ecb891ea557dd3b4f8cb6f383ef6bc", "shape": [1, 248320], "dtype": "torch.bfloat16", "at": 993280, "n": [1024], "nan": 0}
+{"sha": "c82ce932acde5d4d48fc1cbb42c86f70094cdda5ba2d31b080c8717149767aab", "shape": [1, 248320], "dtype": "torch.bfloat16", "at": 1986560, "n": [1], "nan": 0}

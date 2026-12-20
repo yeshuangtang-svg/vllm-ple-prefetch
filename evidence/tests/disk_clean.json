@@ -1,0 +1,500 @@
+[
+ {
+  "test": "test_lookup_empty_tier",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.655",
+  "result": "passed"
+ },
+ {
+  "test": "test_store_creates_file_and_lookup_succeeds",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.654",
+  "result": "passed"
+ },
+ {
+  "test": "test_store_result_reports_when_the_job_finished",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.572",
+  "result": "passed"
+ },
+ {
+  "test": "test_store_marks_a_cached_miss_present",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "1.592",
+  "result": "passed"
+ },
+ {
+  "test": "test_store_accepts_block_published_by_another_writer",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.537",
+  "result": "passed"
+ },
+ {
+  "test": "test_store_then_load_roundtrip",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "1.492",
+  "result": "passed"
+ },
+ {
+  "test": "test_invalid_path_raises_at_construction",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.491",
+  "result": "passed"
+ },
+ {
+  "test": "test_invalid_locality_raises_at_construction[local]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.488",
+  "result": "passed"
+ },
+ {
+  "test": "test_invalid_locality_raises_at_construction[]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.489",
+  "result": "passed"
+ },
+ {
+  "test": "test_factory_forwards_locality_to_fs_tier",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.606",
+  "result": "passed"
+ },
+ {
+  "test": "test_access_mode_sets_can_read_and_can_write[None-True-True]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.510",
+  "result": "passed"
+ },
+ {
+  "test": "test_access_mode_sets_can_read_and_can_write[readwrite-True-True]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.512",
+  "result": "passed"
+ },
+ {
+  "test": "test_access_mode_sets_can_read_and_can_write[read-True-False]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.612",
+  "result": "passed"
+ },
+ {
+  "test": "test_access_mode_sets_can_read_and_can_write[write-False-True]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.507",
+  "result": "passed"
+ },
+ {
+  "test": "test_access_mode_sets_can_read_and_can_write[ READ -True-False]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.513",
+  "result": "passed"
+ },
+ {
+  "test": "test_invalid_access_mode_raises_at_construction[both]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.543",
+  "result": "passed"
+ },
+ {
+  "test": "test_invalid_access_mode_raises_at_construction[ro]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.562",
+  "result": "passed"
+ },
+ {
+  "test": "test_invalid_access_mode_raises_at_construction[]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.439",
+  "result": "passed"
+ },
+ {
+  "test": "test_factory_forwards_access_mode_to_fs_tier",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.477",
+  "result": "passed"
+ },
+ {
+  "test": "test_read_access_mode_writes_nothing_and_serves_a_shared_cache",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.493",
+  "result": "passed"
+ },
+ {
+  "test": "test_failed_load_missing_file",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.483",
+  "result": "passed"
+ },
+ {
+  "test": "test_multiple_jobs_tracked_independently",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.543",
+  "result": "passed"
+ },
+ {
+  "test": "test_multi_block_job_partial_failure",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.522",
+  "result": "passed"
+ },
+ {
+  "test": "test_shutdown_discards_pending_tasks",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.569",
+  "result": "passed"
+ },
+ {
+  "test": "test_store_load_data_integrity[True-0]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.702",
+  "result": "passed"
+ },
+ {
+  "test": "test_store_load_data_integrity[True-1]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.661",
+  "result": "passed"
+ },
+ {
+  "test": "test_store_load_data_integrity[True-2]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.583",
+  "result": "passed"
+ },
+ {
+  "test": "test_store_load_data_integrity[True-5]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.722",
+  "result": "passed"
+ },
+ {
+  "test": "test_store_load_data_integrity[False-0]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.750",
+  "result": "passed"
+ },
+ {
+  "test": "test_store_load_data_integrity[False-1]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.660",
+  "result": "passed"
+ },
+ {
+  "test": "test_store_load_data_integrity[False-2]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.637",
+  "result": "passed"
+ },
+ {
+  "test": "test_store_load_data_integrity[False-5]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.725",
+  "result": "passed"
+ },
+ {
+  "test": "test_store_reports_only_newly_written_blocks[True]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.570",
+  "result": "passed"
+ },
+ {
+  "test": "test_store_reports_only_newly_written_blocks[False]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.589",
+  "result": "passed"
+ },
+ {
+  "test": "test_tmp_suffix_ignores_global_seed",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.555",
+  "result": "passed"
+ },
+ {
+  "test": "test_store_load_roundtrip_without_o_direct",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.612",
+  "result": "passed"
+ },
+ {
+  "test": "test_store_short_write_names_likely_cause[True]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.509",
+  "result": "passed"
+ },
+ {
+  "test": "test_store_short_write_names_likely_cause[False]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.577",
+  "result": "passed"
+ },
+ {
+  "test": "test_wait_idle_blocks_until_tasks_complete",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.711",
+  "result": "passed"
+ },
+ {
+  "test": "test_finished_at_is_each_jobs_last_task",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.512",
+  "result": "passed"
+ },
+ {
+  "test": "test_batch_lookup_c_extension",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.433",
+  "result": "passed"
+ },
+ {
+  "test": "test_batch_lookup_dispatch[True]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.626",
+  "result": "passed"
+ },
+ {
+  "test": "test_batch_lookup_dispatch[False]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.507",
+  "result": "passed"
+ },
+ {
+  "test": "test_out_of_bounds_block_id_smoke[True]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.579",
+  "result": "passed"
+ },
+ {
+  "test": "test_out_of_bounds_block_id_smoke[False]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.599",
+  "result": "passed"
+ },
+ {
+  "test": "test_failed_load_corrects_verdict_and_removes_corrupt_file[True]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "1.509",
+  "result": "passed"
+ },
+ {
+  "test": "test_failed_load_corrects_verdict_and_removes_corrupt_file[False]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "1.630",
+  "result": "passed"
+ },
+ {
+  "test": "test_failed_load_after_abort_does_not_break_newer_probe",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.536",
+  "result": "passed"
+ },
+ {
+  "test": "test_batched_partial_load_failure_keeps_loaded_blocks[True]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.533",
+  "result": "passed"
+ },
+ {
+  "test": "test_batched_partial_load_failure_keeps_loaded_blocks[False]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.572",
+  "result": "passed"
+ },
+ {
+  "test": "test_batched_load_first_block_fails_marks_whole_batch[True]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.580",
+  "result": "passed"
+ },
+ {
+  "test": "test_batched_load_first_block_fails_marks_whole_batch[False]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.594",
+  "result": "passed"
+ },
+ {
+  "test": "test_transient_load_failure_leaves_file[True]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.580",
+  "result": "passed"
+ },
+ {
+  "test": "test_transient_load_failure_leaves_file[False]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.633",
+  "result": "passed"
+ },
+ {
+  "test": "test_successful_store_emits_stored_event",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.541",
+  "result": "passed"
+ },
+ {
+  "test": "test_store_event_uses_configured_locality[None-None]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.697",
+  "result": "passed"
+ },
+ {
+  "test": "test_store_event_uses_configured_locality[REMOTE-Locality.REMOTE]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.669",
+  "result": "passed"
+ },
+ {
+  "test": "test_load_job_emits_no_event",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.615",
+  "result": "passed"
+ },
+ {
+  "test": "test_mixed_job_results_emit_event_only_for_successful_job",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.555",
+  "result": "passed"
+ },
+ {
+  "test": "test_partially_failed_store_emits_no_event",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.526",
+  "result": "passed"
+ },
+ {
+  "test": "test_events_disabled_by_default",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.712",
+  "result": "passed"
+ },
+ {
+  "test": "test_events_require_global_kv_events_flag",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.627",
+  "result": "passed"
+ },
+ {
+  "test": "test_cascade_store_emits_fs_event_through_tiering_manager",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.625",
+  "result": "passed"
+ },
+ {
+  "test": "test_fs_tier_cross_tp_round_trip[False-2-4]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.588",
+  "result": "passed"
+ },
+ {
+  "test": "test_fs_tier_cross_tp_round_trip[True-1-2]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.650",
+  "result": "passed"
+ },
+ {
+  "test": "test_fs_tier_cross_tp_round_trip[True-2-1]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.615",
+  "result": "passed"
+ },
+ {
+  "test": "test_canonical_fs_upgrade_isolates_legacy_files[LBNHC-nhd]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.609",
+  "result": "passed"
+ },
+ {
+  "test": "test_canonical_fs_upgrade_isolates_legacy_files[LBHNC-hnd]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.714",
+  "result": "passed"
+ },
+ {
+  "test": "test_direct_head_sharded_fs_misses_across_tp_sizes",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.588",
+  "result": "passed"
+ },
+ {
+  "test": "test_canonical_fs_isolates_incompatible_kv_layouts",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.551",
+  "result": "passed"
+ },
+ {
+  "test": "test_canonical_fs_eviction_and_cross_tp_restart_promotion",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.560",
+  "result": "passed"
+ },
+ {
+  "test": "test_fs_finished_store_results[write-new-blocks]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.586",
+  "result": "passed"
+ },
+ {
+  "test": "test_fs_finished_store_results[skip-existing-blocks]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.588",
+  "result": "passed"
+ },
+ {
+  "test": "test_fs_finished_load_results[read-all-blocks]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.592",
+  "result": "passed"
+ },
+ {
+  "test": "test_fs_finished_load_results[all-blocks-in-primary]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.497",
+  "result": "passed"
+ },
+ {
+  "test": "test_fs_finished_load_results[allocation-failed]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.471",
+  "result": "passed"
+ },
+ {
+  "test": "test_fs_finished_load_results[failed-load]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.491",
+  "result": "passed"
+ },
+ {
+  "test": "test_fs_finished_load_results[partial-read]",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.583",
+  "result": "passed"
+ },
+ {
+  "test": "test_load_materialize_raises_surfaces_original_error",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier",
+  "seconds": "0.562",
+  "result": "passed"
+ },
+ {
+  "test": "test_submit_load_rejects_materialized_promotion_job",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier.TestFSPromotion",
+  "seconds": "0.617",
+  "result": "passed"
+ },
+ {
+  "test": "test_promotion_allocation_failure",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier.TestFSPromotion",
+  "seconds": "0.584",
+  "result": "passed"
+ },
+ {
+  "test": "test_promotion_primary_key_availability",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier.TestFSPromotion",
+  "seconds": "0.540",
+  "result": "passed"
+ },
+ {
+  "test": "test_promotion_fs_file_availability",
+  "classname": "tests.v1.kv_offload.tiering.test_fs_tier.TestFSPromotion",
+  "seconds": "0.593",
+  "result": "passed"
+ }
+]

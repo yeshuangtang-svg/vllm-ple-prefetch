@@ -1,0 +1,18 @@
+(APIServer pid=499720) INFO 12-19 14:22:44 [vllm.py:1604] Resolved Engram configuration: EngramConfig(cpu_offload=True, disk_offload=True, disk_offload_reader='auto', disk_offload_threads=16, disk_offload_queue_depth=16, disk_offload_overlap=True, embedding_across_dp=False, dp_shared_memory=False, use_thp=False, peer_group_size=0, peer_group_transport='nvlink', peer_group_fetch='sync', peer_group_rdma_inflight=8, peer_group_thp_dir=None, peer_group_store=None)
+(Worker_TP0 pid=504787) INFO 12-19 14:23:59 [qwen_gdn_linear_attn.py:408] Using Triton/FLA GDN prefill kernel (requested=triton, head_k_dim=128).
+(Worker_TP0 pid=504787) INFO 12-19 14:24:19 [ngram_embedding.py:216] PLE disk offload reads rows with O_DIRECT (io_uring, 16 threads)
+(Worker_TP0 pid=504787) INFO 12-19 14:25:00 [breakable_cudagraph.py:302] Breakable CUDA graph enabled
+(Worker_TP0 pid=504787) INFO 12-19 14:25:04 [model_runner.py:1243] Graph capturing finished in 4 secs, took 1.15 GiB
+(Worker_TP1 pid=504788) INFO 12-19 14:25:04 [model_runner.py:1243] Graph capturing finished in 4 secs, took 1.15 GiB
+(EngineCore pid=503905) INFO 12-19 14:25:36 [vllm.py:1604] Resolved Engram configuration: EngramConfig(cpu_offload=True, disk_offload=True, disk_offload_reader='auto', disk_offload_threads=16, disk_offload_queue_depth=16, disk_offload_overlap=True, embedding_across_dp=False, dp_shared_memory=False, use_thp=False, peer_group_size=0, peer_group_transport='nvlink', peer_group_fetch='sync', peer_group_rdma_inflight=8, peer_group_thp_dir=None, peer_group_store=None)
+launch wave3_pr pr pr 14:22:20
+wave3_pr O_DIRECT shards [11, 11]
+ready wave3_pr 14:26:08
+block rep wave3_pr -2 14:26:39
+block rep wave3_pr -1 14:28:24
+block rep wave3_pr 0 14:29:26
+block rep wave3_pr 1 14:30:44
+block rep wave3_pr 2 14:31:49
+block rep wave3_pr 3 14:32:31
+preemptions 0.0
+VERIFIED wave3_pr

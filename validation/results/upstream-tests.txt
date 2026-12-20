@@ -1,0 +1,91 @@
+$WORK/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+Running 170 items in this shard
+..........................................................sFF........... [ 42%]
+........................................................................ [ 84%]
+..........................                                               [100%]
+=================================== FAILURES ===================================
+__________ test_ple_pool_checkpoint_shards_and_cuda_graph[rdma-False] __________
+tests/models/qwen4_exp/test_ple.py:1450: in test_ple_pool_checkpoint_shards_and_cuda_graph
+    torch.multiprocessing.spawn(
+../../draft10/env314/lib/python3.14/site-packages/torch/multiprocessing/spawn.py:340: in spawn
+    return start_processes(fn, args, nprocs, join, daemon, start_method="spawn")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../draft10/env314/lib/python3.14/site-packages/torch/multiprocessing/spawn.py:296: in start_processes
+    while not context.join():
+              ^^^^^^^^^^^^^^
+../../draft10/env314/lib/python3.14/site-packages/torch/multiprocessing/spawn.py:211: in join
+    raise ProcessRaisedException(msg, error_index, failed_process.pid)
+E   torch.multiprocessing.spawn.ProcessRaisedException: 
+E   
+E   -- Process 1 terminated with the following error:
+E   Traceback (most recent call last):
+E     File "$WORK/spawn.py", line 87, in _wrap
+E       fn(i, *args)
+E       ~~^^^^^^^^^^
+E     File "$WORK/test_ple.py", line 1333, in _check_pool_ple
+E       config = VllmConfig(
+E           model_config=model_config,
+E       ...<5 lines>...
+E           ),
+E       )
+E     File "$WORK/_dataclasses.py", line 121, in __init__
+E       s.__pydantic_validator__.validate_python(ArgsKwargs(args, kwargs), self_instance=s)
+E       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VllmConfig
+E     Value error, peer_group_size requires CUDA SM89+, TP=1, PP=1 and no elastic EP [type=value_error, input_value=ArgsKwargs((), {'model_co...ckpoint_shard1/peers')}), input_type=ArgsKwargs]
+E       For further information visit https://errors.pydantic.dev/2.14/v/value_error
+----------------------------- Captured stderr call -----------------------------
+W1219 17:24:57.418000 1273003 torch/multiprocessing/spawn.py:165] Terminating process 1277037 via signal SIGTERM
+------------------------------ Captured log call -------------------------------
+WARNING  torch.multiprocessing.spawn:spawn.py:165 Terminating process 1277037 via signal SIGTERM
+__________ test_ple_pool_checkpoint_shards_and_cuda_graph[rdma-True] ___________
+tests/models/qwen4_exp/test_ple.py:1450: in test_ple_pool_checkpoint_shards_and_cuda_graph
+    torch.multiprocessing.spawn(
+../../draft10/env314/lib/python3.14/site-packages/torch/multiprocessing/spawn.py:340: in spawn
+    return start_processes(fn, args, nprocs, join, daemon, start_method="spawn")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../draft10/env314/lib/python3.14/site-packages/torch/multiprocessing/spawn.py:296: in start_processes
+    while not context.join():
+              ^^^^^^^^^^^^^^
+../../draft10/env314/lib/python3.14/site-packages/torch/multiprocessing/spawn.py:211: in join
+    raise ProcessRaisedException(msg, error_index, failed_process.pid)
+E   torch.multiprocessing.spawn.ProcessRaisedException: 
+E   
+E   -- Process 0 terminated with the following error:
+E   Traceback (most recent call last):
+E     File "$WORK/spawn.py", line 87, in _wrap
+E       fn(i, *args)
+E       ~~^^^^^^^^^^
+E     File "$WORK/test_ple.py", line 1333, in _check_pool_ple
+E       config = VllmConfig(
+E           model_config=model_config,
+E       ...<5 lines>...
+E           ),
+E       )
+E     File "$WORK/_dataclasses.py", line 121, in __init__
+E       s.__pydantic_validator__.validate_python(ArgsKwargs(args, kwargs), self_instance=s)
+E       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VllmConfig
+E     Value error, peer_group_size requires CUDA SM89+, TP=1, PP=1 and no elastic EP [type=value_error, input_value=ArgsKwargs((), {'model_co...ckpoint_shard2/peers')}), input_type=ArgsKwargs]
+E       For further information visit https://errors.pydantic.dev/2.14/v/value_error
+----------------------------- Captured stderr call -----------------------------
+W1219 17:25:13.193000 1273003 torch/multiprocessing/spawn.py:165] Terminating process 1278917 via signal SIGTERM
+------------------------------ Captured log call -------------------------------
+WARNING  torch.multiprocessing.spawn:spawn.py:165 Terminating process 1278917 via signal SIGTERM
+=============================== warnings summary ===============================
+vllm/distributed/engram_pool/verbs.py:257
+  $WORK/verbs.py:257: DeprecationWarning: Due to '_pack_', the 'mlx5_wqe_ctrl_seg' Structure will use memory layout compatible with MSVC (Windows). If this is intended, set _layout_ to 'ms'. The implicit default is deprecated and slated to become an error in Python 3.19.
+    class mlx5_wqe_ctrl_seg(Structure):
+
+tests/models/qwen4_exp/test_ple.py::test_ple_metadata_preserves_request_and_token_order[spec-padding-False-cuda]
+  $WORK/__init__.py:1395: UserWarning: Synchronization debug mode is a prototype feature and does not yet detect all synchronizing operations (Triggered internally at /__w/pytorch/pytorch/torch/csrc/cuda/Module.cpp:1080.)
+    torch._C._cuda_set_sync_debug_mode(debug_mode)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/models/qwen4_exp/test_ple.py::test_ple_pool_checkpoint_shards_and_cuda_graph[rdma-False]
+FAILED tests/models/qwen4_exp/test_ple.py::test_ple_pool_checkpoint_shards_and_cuda_graph[rdma-True]
+2 failed, 167 passed, 1 skipped, 2 warnings in 144.41s (0:02:24)

@@ -1,0 +1,42 @@
+group,candidate,reference,pairs,batch_faster,batch_saving_pct_median,batch_net_saving_pct_est,batch_p50_ttft_saving_pct,ttft_faster,io_metric,io_saving_pct
+P15,combined,joint,1400,1223,1.4579,0.8795,1.4579,1223,process_read_bytes,92.233
+P15.2k100,combined,joint,120,119,2.6626,2.1599,2.6626,119,process_read_bytes,93.4553
+P15.change100,combined,joint,60,14,-0.2505,-0.9241,-0.2505,14,process_read_bytes,0.0305
+P15.edit,combined,joint,1280,1149,1.4978,0.9338,1.4978,1149,process_read_bytes,92.233
+P16,combined,joint,790,725,0.5857,0.1627,0.5856,725,process_read_bytes,93.1476
+P16.0,combined,joint,220,220,2.0585,1.3812,2.0585,220,process_read_bytes,92.5307
+P16.0.5,combined,joint,350,285,0.379,-0.0667,0.379,285,process_read_bytes,92.2406
+P16.0.875,combined,joint,220,220,0.5299,0.1816,0.5299,220,process_read_bytes,94.1964
+P16.prior,combined,prior,790,526,0.0716,0.0716,0.0716,525,process_read_bytes,36.9468
+P17 hit,APC+history,APC,60,57,0.1865,0.053,0.1865,57,process_read_bytes,93.7205
+P17 miss,APC+history,APC,90,62,0.436,0.3965,0.436,62,process_read_bytes,93.3097
+P17_2048_same 1056,APC+history,APC,10,10,0.478,0.4186,0.478,10,process_read_bytes,100.0
+P17_2048_tail 1056,APC+history,APC,10,10,0.4389,0.3561,0.4389,10,process_read_bytes,87.4411
+P17_4096_same 3168,APC+history,APC,10,8,0.0683,-0.0191,0.0683,8,process_read_bytes,100.0
+P17_4096_tail 3168,APC+history,APC,10,9,0.1315,0.0506,0.1315,9,process_read_bytes,71.0512
+P17_8191_same 7392,APC+history,APC,10,10,0.1524,0.0013,0.1524,10,process_read_bytes,100.0
+P17_8191_tail 7392,APC+history,APC,10,10,0.1931,0.0399,0.1931,10,process_read_bytes,82.5518
+P18.step.threads16,step,native,900,900,22.9737,,22.9738,900,,
+P18.step.threads4,step,native,900,296,-14.9035,,-14.9035,296,,
+P18.step.threads8,step,native,900,830,17.9836,,17.9837,830,,
+P18joint,joint,native,2700,2020,16.1482,,16.1487,2020,,
+P18joint2,joint,native,1260,972,17.6242,,17.6244,972,,
+P18joint4,joint,native,1170,865,14.8686,,14.8687,865,,
+P18joint8,joint,native,270,183,14.0957,,14.0957,183,,
+P18split,split,native,2700,1344,-0.3773,,-0.3772,1344,,
+P18step,step,native,2700,2026,16.5134,,16.5135,2026,,
+P18step vs joint,step,joint,2700,2039,0.2733,,0.2734,2039,,
+P18step2,step,native,1260,973,17.5834,,17.5836,973,,
+P18step4,step,native,1170,865,15.1292,,15.1293,865,,
+P18step8,step,native,270,188,14.2502,,14.2502,188,,
+P18wide,wide,native,2700,1340,-0.8229,,-0.8229,1340,,
+P19+20.ahead,ahead,native,600,595,7.193,,9.6446,600,,
+P19ahead,ahead,native,200,199,7.2188,,9.7487,200,,
+P19compact,compact,native,200,200,6.7525,,9.6734,200,,
+P19increment,compact,ahead,200,47,-0.5921,,-0.1732,86,submitted_pages,3.899
+P19increment0,compact,ahead,200,47,-0.5921,,-0.1732,86,submitted_pages,3.899
+P20ahead,ahead,native,400,396,7.1457,,9.5884,400,,
+P20compact,compact,native,400,399,6.3404,,9.4552,400,,
+P20increment,compact,ahead,400,78,-0.7048,,-0.1485,163,submitted_pages,28.9305
+P20increment0.5,compact,ahead,200,38,-0.7369,,-0.1437,79,submitted_pages,22.5973
+P20increment0.875,compact,ahead,200,40,-0.687,,-0.1672,84,submitted_pages,37.5066

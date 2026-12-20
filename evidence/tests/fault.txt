@@ -1,0 +1,3 @@
+(Worker_TP0 pid=587065) WARNING 12-19 14:40:20 [ngram_embedding.py:231] PLE direct read failed, retrying buffered: [Errno 5] simulated direct failure
+(Worker_TP1 pid=587064) WARNING 12-19 14:40:20 [ngram_embedding.py:231] PLE direct read failed, retrying buffered: [Errno 5] simulated direct failure
+MEASURED long01_0 14:40:24

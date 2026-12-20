@@ -1,0 +1,12 @@
+stage,variant,case,n,first,exact,steps,ids,rows,device,logits,log_steps,nan
+stable,p28,long00_0,1,1,1,16,16,16,0,16,16,0
+stable,p28,long01_0,1,1,1,22,22,22,0,22,22,0
+stable,p28,long01_1,1,1,1,22,22,22,0,22,22,0
+stable,p28,long01_2,1,1,1,22,22,22,0,22,22,0
+stable,p28,long02_0,1,1,1,46,46,46,0,46,46,0
+stable,p28,long02_1,1,1,1,46,46,46,0,46,46,0
+stable,p28,long02_2,1,1,1,46,46,46,0,46,46,0
+stable,p28,long04_0,4,4,4,48,48,48,0,48,48,0
+stable,p28,longmix0,2,2,2,20,20,20,0,20,20,0
+stable,p28,longmix1,4,4,4,20,20,20,0,20,20,0
+stable,p28,longmix2,8,8,8,18,18,18,0,18,18,0

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="438" viewBox="0 0 1120 438" role="img" aria-labelledby="title desc"><title id="title">128K 输入，首个 token 需要等多久？</title><desc id="desc">Qwen4-35B-A3B  ·  BF16  ·  双 A800 80 GB  ·  本地 NVMe  ·  冷页单请求  ·  耗时越短越好</desc><g font-family="Inter,Arial,PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
+<rect x="0" y="0" width="1120" height="438" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1120" height="5" rx="0" fill="#00765f"/>
+<text x="32" y="50" font-size="30" fill="#142944" font-weight="700" text-anchor="start">128K 输入，首个 token 需要等多久？</text>
+<text x="32" y="84" font-size="20" fill="#465d78" font-weight="500" text-anchor="start">Qwen4-35B-A3B  ·  BF16  ·  双 A800 80 GB  ·  本地 NVMe  ·  冷页单请求  ·  耗时越短越好</text>
+<text x="34" y="129" font-size="22" fill="#142944" font-weight="700" text-anchor="start">官方 main</text>
+<text x="34" y="156" font-size="18" fill="#465d78" font-weight="500" text-anchor="start">按需缓冲读取</text>
+<rect x="310" y="116" width="658" height="35" rx="5" fill="#f6f9fc"/>
+<rect x="310" y="116" width="629.21" height="35" rx="5" fill="#627792"/>
+<text x="1086" y="142" font-size="26" fill="#627792" font-weight="700" text-anchor="end">13.39 s</text>
+<text x="34" y="197" font-size="22" fill="#142944" font-weight="700" text-anchor="start">原版 #66941</text>
+<text x="34" y="224" font-size="18" fill="#465d78" font-weight="500" text-anchor="start">io_uring 预取</text>
+<rect x="310" y="184" width="658" height="35" rx="5" fill="#f6f9fc"/>
+<rect x="310" y="184" width="340.17" height="35" rx="5" fill="#2054a1"/>
+<text x="1086" y="210" font-size="26" fill="#2054a1" font-weight="700" text-anchor="end">7.24 s</text>
+<text x="34" y="265" font-size="22" fill="#142944" font-weight="700" text-anchor="start">本补丁 async</text>
+<text x="34" y="292" font-size="18" fill="#465d78" font-weight="500" text-anchor="start">Linux AIO 预取</text>
+<rect x="310" y="252" width="658" height="35" rx="5" fill="#f6f9fc"/>
+<rect x="310" y="252" width="284.39" height="35" rx="5" fill="#4676b9"/>
+<text x="1086" y="278" font-size="26" fill="#4676b9" font-weight="700" text-anchor="end">6.05 s</text>
+<text x="34" y="333" font-size="22" fill="#00765f" font-weight="700" text-anchor="start">本补丁 packed</text>
+<text x="34" y="360" font-size="18" fill="#465d78" font-weight="500" text-anchor="start">Linux AIO 预取 + 后台重排</text>
+<rect x="310" y="320" width="658" height="35" rx="5" fill="#f6f9fc"/>
+<rect x="310" y="320" width="268.01" height="35" rx="5" fill="#00765f"/>
+<text x="1086" y="346" font-size="26" fill="#00765f" font-weight="700" text-anchor="end">5.70 s</text>
+<rect x="34" y="387" width="1052" height="1" rx="0" fill="#dae4ef"/>
+<text x="34" y="420" font-size="19" fill="#465d78" font-weight="500" text-anchor="start">每种配置取 18 次 TTFT 的中位数。最后两行使用相同读取器和预取策略，只改变重排位置。</text>
+</g></svg>

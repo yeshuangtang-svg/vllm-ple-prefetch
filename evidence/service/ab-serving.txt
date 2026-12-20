@@ -1,0 +1,44 @@
+async-1
+INFO 12-19 12:36:29 [model.py:2481] Using max model len 131104
+INFO 12-19 12:36:39 [model.py:2481] Using max model len 131104
+INFO 12-19 12:36:39 [vllm.py:1787] Resolved Engram configuration: EngramConfig(cpu_offload=True, disk_offload=True, disk_direct_io=True, disk_prefetch='async', embedding_across_dp=False, dp_shared_memory=False, use_thp=False, peer_group_size=0, peer_group_transport='nvlink', peer_group_fetch='sync', peer_group_rdma_inflight=8, peer_group_thp_dir=None, peer_group_store=None)
+WARNING 12-19 12:36:39 [vllm.py:3054] cudagraph_capture_sizes and max_cudagraph_capture_size are deprecated. Set the token counts of prefill CUDA graphs with prefill_cudagraph_capture_token_sizes or max_prefill_cudagraph_capture_tokens, and the request counts of decode CUDA graphs with decode_cudagraph_capture_request_sizes or max_decode_cudagraph_capture_requests.
+INFO 12-19 12:37:58 [qwen_gdn_linear_attn.py:556] Using Triton/FLA GDN prefill kernel (requested=triton, head_k_dim=128).
+INFO 12-19 12:45:08 [breakable_cudagraph.py:302] Breakable CUDA graph enabled
+INFO 12-19 12:45:53 [vllm.py:1787] Resolved Engram configuration: EngramConfig(cpu_offload=True, disk_offload=True, disk_direct_io=True, disk_prefetch='async', embedding_across_dp=False, dp_shared_memory=False, use_thp=False, peer_group_size=0, peer_group_transport='nvlink', peer_group_fetch='sync', peer_group_rdma_inflight=8, peer_group_thp_dir=None, peer_group_store=None)
+async-1 O_DIRECT shards [11, 11]
+preemptions 0.0
+VERIFIED async-1
+async-2
+INFO 12-19 12:56:55 [model.py:2481] Using max model len 131104
+INFO 12-19 12:57:05 [model.py:2481] Using max model len 131104
+INFO 12-19 12:57:05 [vllm.py:1787] Resolved Engram configuration: EngramConfig(cpu_offload=True, disk_offload=True, disk_direct_io=True, disk_prefetch='async', embedding_across_dp=False, dp_shared_memory=False, use_thp=False, peer_group_size=0, peer_group_transport='nvlink', peer_group_fetch='sync', peer_group_rdma_inflight=8, peer_group_thp_dir=None, peer_group_store=None)
+WARNING 12-19 12:57:05 [vllm.py:3054] cudagraph_capture_sizes and max_cudagraph_capture_size are deprecated. Set the token counts of prefill CUDA graphs with prefill_cudagraph_capture_token_sizes or max_prefill_cudagraph_capture_tokens, and the request counts of decode CUDA graphs with decode_cudagraph_capture_request_sizes or max_decode_cudagraph_capture_requests.
+INFO 12-19 12:58:23 [qwen_gdn_linear_attn.py:556] Using Triton/FLA GDN prefill kernel (requested=triton, head_k_dim=128).
+INFO 12-19 12:59:37 [breakable_cudagraph.py:302] Breakable CUDA graph enabled
+INFO 12-19 13:00:17 [vllm.py:1787] Resolved Engram configuration: EngramConfig(cpu_offload=True, disk_offload=True, disk_direct_io=True, disk_prefetch='async', embedding_across_dp=False, dp_shared_memory=False, use_thp=False, peer_group_size=0, peer_group_transport='nvlink', peer_group_fetch='sync', peer_group_rdma_inflight=8, peer_group_thp_dir=None, peer_group_store=None)
+async-2 O_DIRECT shards [11, 11]
+preemptions 0.0
+VERIFIED async-2
+packed-1
+INFO 12-19 12:47:27 [model.py:2481] Using max model len 131104
+INFO 12-19 12:47:37 [model.py:2481] Using max model len 131104
+INFO 12-19 12:47:37 [vllm.py:1787] Resolved Engram configuration: EngramConfig(cpu_offload=True, disk_offload=True, disk_direct_io=True, disk_prefetch='packed', embedding_across_dp=False, dp_shared_memory=False, use_thp=False, peer_group_size=0, peer_group_transport='nvlink', peer_group_fetch='sync', peer_group_rdma_inflight=8, peer_group_thp_dir=None, peer_group_store=None)
+WARNING 12-19 12:47:37 [vllm.py:3054] cudagraph_capture_sizes and max_cudagraph_capture_size are deprecated. Set the token counts of prefill CUDA graphs with prefill_cudagraph_capture_token_sizes or max_prefill_cudagraph_capture_tokens, and the request counts of decode CUDA graphs with decode_cudagraph_capture_request_sizes or max_decode_cudagraph_capture_requests.
+INFO 12-19 12:48:57 [qwen_gdn_linear_attn.py:556] Using Triton/FLA GDN prefill kernel (requested=triton, head_k_dim=128).
+INFO 12-19 12:50:05 [breakable_cudagraph.py:302] Breakable CUDA graph enabled
+INFO 12-19 12:50:42 [vllm.py:1787] Resolved Engram configuration: EngramConfig(cpu_offload=True, disk_offload=True, disk_direct_io=True, disk_prefetch='packed', embedding_across_dp=False, dp_shared_memory=False, use_thp=False, peer_group_size=0, peer_group_transport='nvlink', peer_group_fetch='sync', peer_group_rdma_inflight=8, peer_group_thp_dir=None, peer_group_store=None)
+packed-1 O_DIRECT shards [11, 11]
+preemptions 0.0
+VERIFIED packed-1
+packed-2
+INFO 12-19 12:52:10 [model.py:2481] Using max model len 131104
+INFO 12-19 12:52:20 [model.py:2481] Using max model len 131104
+INFO 12-19 12:52:20 [vllm.py:1787] Resolved Engram configuration: EngramConfig(cpu_offload=True, disk_offload=True, disk_direct_io=True, disk_prefetch='packed', embedding_across_dp=False, dp_shared_memory=False, use_thp=False, peer_group_size=0, peer_group_transport='nvlink', peer_group_fetch='sync', peer_group_rdma_inflight=8, peer_group_thp_dir=None, peer_group_store=None)
+WARNING 12-19 12:52:20 [vllm.py:3054] cudagraph_capture_sizes and max_cudagraph_capture_size are deprecated. Set the token counts of prefill CUDA graphs with prefill_cudagraph_capture_token_sizes or max_prefill_cudagraph_capture_tokens, and the request counts of decode CUDA graphs with decode_cudagraph_capture_request_sizes or max_decode_cudagraph_capture_requests.
+INFO 12-19 12:53:40 [qwen_gdn_linear_attn.py:556] Using Triton/FLA GDN prefill kernel (requested=triton, head_k_dim=128).
+INFO 12-19 12:54:48 [breakable_cudagraph.py:302] Breakable CUDA graph enabled
+INFO 12-19 12:55:28 [vllm.py:1787] Resolved Engram configuration: EngramConfig(cpu_offload=True, disk_offload=True, disk_direct_io=True, disk_prefetch='packed', embedding_across_dp=False, dp_shared_memory=False, use_thp=False, peer_group_size=0, peer_group_transport='nvlink', peer_group_fetch='sync', peer_group_rdma_inflight=8, peer_group_thp_dir=None, peer_group_store=None)
+packed-2 O_DIRECT shards [11, 11]
+preemptions 0.0
+VERIFIED packed-2

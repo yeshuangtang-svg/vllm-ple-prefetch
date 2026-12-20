@@ -1,0 +1,20 @@
+--- a/vllm/models/qwen4_exp/nvidia/ngram_embedding.py
++++ b/vllm/models/qwen4_exp/nvidia/ngram_embedding.py
+@@ -248,6 +248,8 @@
+         Mixed prefill/decode steps can add tokens before or after the
+         predicted chunk. Compare actual row ids, never request positions.
+         """
++        if not prediction.packed:
++            return slice(None)
+         expected = prediction.ids
+         count = min(len(ids), len(expected))
+         if not count:
+@@ -321,6 +323,8 @@
+             for name, rows in self._next_rows.items():
+                 distinct = rows[: ids.numel()]
+                 self._read_rows(name, shard, local, distinct)
++                if num_tokens < 64:
++                    continue
+                 # Keep the sorted rows intact for arbitrary scheduler changes.
+                 packed[name] = torch.index_select(distinct, 0, inverse).view(
+                     num_tokens, -1, distinct.shape[1]

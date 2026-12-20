@@ -1,0 +1,13 @@
+vllm:num_preemptions_total{engine="0",model_name="plelab"} 0.0
+vllm:cudagraph_step_tokens_count{batch="decode",engine="0",model_name="plelab",runtime_mode="PIECEWISE"} 0.0
+vllm:cudagraph_step_tokens_sum{batch="decode",engine="0",model_name="plelab",runtime_mode="PIECEWISE"} 0.0
+vllm:cudagraph_step_tokens_count{batch="prefill",engine="0",model_name="plelab",runtime_mode="PIECEWISE"} 0.0
+vllm:cudagraph_step_tokens_sum{batch="prefill",engine="0",model_name="plelab",runtime_mode="PIECEWISE"} 0.0
+vllm:cudagraph_step_tokens_count{batch="decode",engine="0",model_name="plelab",runtime_mode="FULL"} 0.0
+vllm:cudagraph_step_tokens_sum{batch="decode",engine="0",model_name="plelab",runtime_mode="FULL"} 0.0
+vllm:cudagraph_step_tokens_count{batch="prefill",engine="0",model_name="plelab",runtime_mode="FULL"} 0.0
+vllm:cudagraph_step_tokens_sum{batch="prefill",engine="0",model_name="plelab",runtime_mode="FULL"} 0.0
+vllm:cudagraph_step_tokens_count{batch="decode",engine="0",model_name="plelab",runtime_mode="NONE"} 0.0
+vllm:cudagraph_step_tokens_sum{batch="decode",engine="0",model_name="plelab",runtime_mode="NONE"} 0.0
+vllm:cudagraph_step_tokens_count{batch="prefill",engine="0",model_name="plelab",runtime_mode="NONE"} 0.0
+vllm:cudagraph_step_tokens_sum{batch="prefill",engine="0",model_name="plelab",runtime_mode="NONE"} 0.0

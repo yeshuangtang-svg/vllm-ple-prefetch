@@ -1,0 +1,5 @@
+lab,arm,ref,n,wins,saved,ttft,p95,worst,best,digest_diff,partial,choices
+P27,adaptive,auto,40,16,-0.1667,0.0306,-0.5292,-13.8552,6.3204,0,0,"{'stripe': 13, 'pr': 27}"
+P27,adaptive,pr,40,25,0.3634,0.5369,0.6425,-3.2097,23.3015,0,0,"{'stripe': 13, 'pr': 27}"
+P27,auto,pr,40,26,0.5583,0.357,0.8145,-2.3441,23.8768,0,0,"{'stripe': 6, 'pr': 26, 'ahead': 8}"
+P27,stripe,pr,40,32,6.2958,0.043,3.1011,-13.173,24.5234,0,0,{'stripe': 40}

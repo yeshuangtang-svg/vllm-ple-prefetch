@@ -1,0 +1,17 @@
+(APIServer pid=452961) INFO 12-19 14:12:10 [vllm.py:1787] Resolved Engram configuration: EngramConfig(cpu_offload=True, disk_offload=True, embedding_across_dp=False, dp_shared_memory=False, use_thp=False, peer_group_size=0, peer_group_transport='nvlink', peer_group_fetch='sync', peer_group_rdma_inflight=8, peer_group_thp_dir=None, peer_group_store=None)
+(Worker_TP0 pid=459275) INFO 12-19 14:13:27 [qwen_gdn_linear_attn.py:556] Using Triton/FLA GDN prefill kernel (requested=triton, head_k_dim=128).
+(Worker_TP0 pid=459275) INFO 12-19 14:14:38 [breakable_cudagraph.py:302] Breakable CUDA graph enabled
+(Worker_TP0 pid=459275) INFO 12-19 14:14:43 [model_runner.py:1331] Graph capturing finished in 5 secs, took 1.11 GiB
+(Worker_TP1 pid=459274) INFO 12-19 14:14:43 [model_runner.py:1331] Graph capturing finished in 5 secs, took 1.11 GiB
+(EngineCore pid=458118) INFO 12-19 14:15:15 [vllm.py:1787] Resolved Engram configuration: EngramConfig(cpu_offload=True, disk_offload=True, embedding_across_dp=False, dp_shared_memory=False, use_thp=False, peer_group_size=0, peer_group_transport='nvlink', peer_group_fetch='sync', peer_group_rdma_inflight=8, peer_group_thp_dir=None, peer_group_store=None)
+launch wave2_main main main 14:11:27
+wave2_main O_DIRECT shards []
+ready wave2_main 14:15:20
+block rep wave2_main -2 14:16:32
+block rep wave2_main -1 14:17:41
+block rep wave2_main 0 14:18:49
+block rep wave2_main 1 14:19:49
+block rep wave2_main 2 14:21:06
+block rep wave2_main 3 14:22:14
+preemptions 0.0
+VERIFIED wave2_main

@@ -1,0 +1,10 @@
+{"sha": "75bab78ad79dbabe2e635531f83dcb6aeab6c78467153cf36bf4abb6a448b9ef", "shape": [2, 248320], "dtype": "torch.bfloat16", "at": 0, "n": [2048, 6144], "nan": 0}
+{"sha": "b1e8776b29825e17c2e38c7d440f4dcb081bfbac1ca86a730d4255ed9f0cc96a", "shape": [2, 248320], "dtype": "torch.bfloat16", "at": 1986560, "n": [1, 8191], "nan": 0}
+{"sha": "e151ec99e06fa63cab5a755b6804f6a0751692791791fb0d77ac9454572c64ad", "shape": [2, 248320], "dtype": "torch.bfloat16", "at": 3973120, "n": [1, 2049], "nan": 0}
+{"sha": "25ef58639225aff5b5e426d9ec3ef617b1aa44de3eecad47550e23241e7064a3", "shape": [2, 248320], "dtype": "torch.bfloat16", "at": 5959680, "n": [1, 1], "nan": 0}
+{"sha": "1f9761ef72ca151b690bbeb666ec358ce108fa4c2cbd208fa6d3277712184018", "shape": [2, 248320], "dtype": "torch.bfloat16", "at": 7946240, "n": [1, 1], "nan": 0}
+{"sha": "8d3c35e84626abcbbd8b5b94371c09532704d3f0430623760b40d1a66f7083ca", "shape": [2, 248320], "dtype": "torch.bfloat16", "at": 9932800, "n": [1, 1], "nan": 0}
+{"sha": "9aed89af9423d61f6a721be915ceadf14021a2409a6a4646f88730fc8d8fbc65", "shape": [2, 248320], "dtype": "torch.bfloat16", "at": 11919360, "n": [1, 1], "nan": 0}
+{"sha": "4e880998415b7f91c9f006d841fbc7b16e374a03985650ac8141786a78579119", "shape": [2, 248320], "dtype": "torch.bfloat16", "at": 13905920, "n": [1, 1], "nan": 0}
+{"sha": "626a6ab5a3b4da584f22f87e8fa16bbd809f65180f029bb24ab8e1bce470c54d", "shape": [1, 248320], "dtype": "torch.bfloat16", "at": 15892480, "n": [1], "nan": 0}
+{"sha": "968a91cf530aa11e8c6047ba10db2ee5dcb749f87aeb72c8884fb3950c553db6", "shape": [1, 248320], "dtype": "torch.bfloat16", "at": 16885760, "n": [1], "nan": 0}

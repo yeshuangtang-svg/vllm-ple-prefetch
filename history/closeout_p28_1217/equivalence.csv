@@ -1,0 +1,17 @@
+case,stable,compared,groups,schedule,rows,logits,tokens,checked,max_abs,max_step_KL,nan,changed_top1,same_or_later_rows
+1x32K,True,PR_repeat,3,3,3,3,3,66,0.0,0.0,0,0,True
+1x32K,True,P28,3,3,3,3,3,66,0.0,0.0,0,0,True
+1x32K,False,PR_repeat,3,3,1,0,1,66,11.953125,7.426080202618445,0,30,True
+1x32K,False,P28,3,3,1,0,1,66,16.09375,6.773654270895615,0,34,True
+1x128K,True,PR_repeat,3,3,3,3,3,138,0.0,0.0,0,0,True
+1x128K,True,P28,3,3,3,3,3,138,0.0,0.0,0,0,True
+1x128K,False,PR_repeat,3,3,2,0,2,138,10.71484375,2.233069924578911,0,28,True
+1x128K,False,P28,3,3,2,0,2,138,10.69140625,2.2793629921858174,0,24,True
+4x32K,True,PR_repeat,3,3,3,3,3,144,0.0,0.0,0,0,True
+4x32K,True,P28,3,3,3,3,3,144,0.0,0.0,0,0,True
+4x32K,False,PR_repeat,3,3,0,0,0,144,14.5625,7.522769354133009,0,88,True
+4x32K,False,P28,3,3,0,0,0,144,16.1796875,7.110538009216898,0,82,True
+1x8K,True,PR_repeat,3,3,3,3,3,48,0.0,0.0,0,0,True
+1x8K,True,P28,3,3,3,3,3,48,0.0,0.0,0,0,True
+1x8K,False,PR_repeat,3,3,0,0,0,48,11.625,7.574234955673743,0,36,True
+1x8K,False,P28,3,3,1,0,1,48,10.921875,6.430489501360453,0,28,True

@@ -1,0 +1,57 @@
+import sys,os,time,json,subprocess as sp,shutil,socket,signal,urllib.request
+from pathlib import Path as P
+U=P(os.environ['U'])
+D=P.cwd()
+from common import setup,exclusive
+def server(kind):
+    T=D/kind
+    assert not (T/'timings.jsonl').exists()
+    setup(kind)
+    env=os.environ.copy()
+    large=kind=='long'
+    cfg=json.loads((U/'settings.json').read_text())
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
+    url='http://127.0.0.1:'+str(port)
+    args=[sys.executable,'-m','vllm.entrypoints.cli.main','serve',str(U/'model-view'),'--host','127.0.0.1','--port',str(port),
+     '--served-model-name','plelab','--trust-remote-code','--tensor-parallel-size','2','--distributed-executor-backend','mp',
+     '--dtype','bfloat16','--kv-cache-dtype','bfloat16','--disable-prefix-caching','--no-async-scheduling',
+     '--attention-config',json.dumps(cfg['attention_config']),'--long-prefill-token-threshold','512','--max-num-batched-tokens','1024',
+     '--max-num-seqs','16','--max-model-len','9216','--enable-chunked-prefill','--gpu-memory-utilization','0.69',
+     '--seed','42','--engram-config',json.dumps(cfg['engram_config']),'--num-gpu-blocks-override','1200',
+     '--compilation-config',json.dumps(dict(cfg['compilation_config'],cudagraph_capture_sizes=[128,512,1024],max_cudagraph_capture_size=1024))]
+    if large:
+        args[args.index('--max-model-len')+1]='131104'
+        args[args.index('--long-prefill-token-threshold')+1]='0'
+        args[args.index('--max-num-batched-tokens')+1]='8192'
+        args[args.index('--gpu-memory-utilization')+1]='0.82'
+        i=args.index('--num-gpu-blocks-override')
+        del args[i:i+2]
+        args[-1]=json.dumps(dict(cfg['compilation_config'],cudagraph_capture_sizes=[128,512,1024,2048,4096,8192],max_cudagraph_capture_size=8192))
+    (T/'command.json').write_text(json.dumps(args))
+    (T/'url').write_text(url)
+    p=sp.Popen(args,env=env)
+    try:
+        for _ in range(480):
+            if p.poll() is not None:raise RuntimeError('server exited '+str(p.returncode))
+            try:
+                with urllib.request.urlopen(url+'/health',timeout=2) as r:
+                    if r.status==200:break
+            except Exception:pass
+            time.sleep(2)
+        else:raise TimeoutError('readiness')
+        print('HEALTH_READY',url,flush=True)
+    except BaseException:
+        if p.poll() is None:p.terminate()
+        raise
+    return p,url
+def serve(kind):
+    with exclusive('load_'+kind):
+        p,url=server(kind)
+    try:
+        sp.run([sys.executable,'-u','client.py',url],check=True)
+    finally:
+        if p.poll() is None:
+            p.terminate()
+            try:p.wait(timeout=70)
+            except sp.TimeoutExpired:p.kill();p.wait()

@@ -1,0 +1,29 @@
+$WORK/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+Running 2 items in this shard
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___________ test_disk_prefetch_does_not_wait_for_obsolete_io[False] ____________
+tests/models/qwen4_exp/test_ple.py:1758: in test_disk_prefetch_does_not_wait_for_obsolete_io
+    assert not expired.is_set() and not old.done()
+E   assert (not True)
+E    +  where True = is_set()
+E    +    where is_set = <threading.Event at 0x7f899385bad0: set>.is_set
+____________ test_disk_prefetch_does_not_wait_for_obsolete_io[True] ____________
+tests/models/qwen4_exp/test_ple.py:1758: in test_disk_prefetch_does_not_wait_for_obsolete_io
+    assert not expired.is_set() and not old.done()
+E   assert (not True)
+E    +  where True = is_set()
+E    +    where is_set = <threading.Event at 0x7f89937acb50: set>.is_set
+=============================== warnings summary ===============================
+vllm/distributed/engram_pool/verbs.py:257
+  $WORK/verbs.py:257: DeprecationWarning: Due to '_pack_', the 'mlx5_wqe_ctrl_seg' Structure will use memory layout compatible with MSVC (Windows). If this is intended, set _layout_ to 'ms'. The implicit default is deprecated and slated to become an error in Python 3.19.
+    class mlx5_wqe_ctrl_seg(Structure):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/models/qwen4_exp/test_ple.py::test_disk_prefetch_does_not_wait_for_obsolete_io[False]
+FAILED tests/models/qwen4_exp/test_ple.py::test_disk_prefetch_does_not_wait_for_obsolete_io[True]
+2 failed, 168 deselected, 1 warning in 19.78s

@@ -1,0 +1,86 @@
+[
+ {
+  "test": "test_disk_offload_rejects_shards_it_cannot_serve_from_files[dtype]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.634",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_offload_rejects_shards_it_cannot_serve_from_files[missing_shard]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.530",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_offload_rejects_shards_it_cannot_serve_from_files[copied]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.499",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_reuses_verified_rows_after_reordering[async]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.552",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_reuses_verified_rows_after_reordering[packed]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.522",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_read_failure_retries_live_ids",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.569",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_plans_only_known_prompt_tokens",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.523",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_exact_and_prefix[async]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.590",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_exact_and_prefix[packed]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.525",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_suffix[False]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.535",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_suffix[True]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.583",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_aborted_step",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.525",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_requires_disk_offload",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.508",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_offload_fails_closed_on_truncation_and_reload",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.550",
+  "result": "passed"
+ }
+]

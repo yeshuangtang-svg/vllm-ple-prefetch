@@ -1,0 +1,90 @@
+{
+  "versions": {
+    "torch": "2.14.0+cu126",
+    "transformers": "5.24.1",
+    "triton": "3.8.0",
+    "numpy": "2.4.6",
+    "pytest": "9.2.0",
+    "psutil": "7.2.2",
+    "orjson": "3.12.0 (PR arm)"
+  },
+  "python": "3.14.10 | packaged by conda-forge | (main, Oct 26 2026, 11:35:38) [GCC 15.3.0]",
+  "os": "Linux-5.15.0-72-generic-x86_64-with-glibc2.35",
+  "cuda": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Fri_Feb_21_20:23:50_PST_2025\nCuda compilation tools, release 12.8, V12.8.93\nBuild cuda_12.8.r12.8/compiler.35583870_0",
+  "gpus": "index, name, memory.total [MiB], driver_version\n0, NVIDIA A800-SXM4-80GB, 81920 MiB, 575.57.08\n1, NVIDIA A800-SXM4-80GB, 81920 MiB, 575.57.08\n2, NVIDIA A800-SXM4-80GB, 81920 MiB, 575.57.08\n3, NVIDIA A800-SXM4-80GB, 81920 MiB, 575.57.08\n4, NVIDIA A800-SXM4-80GB, 81920 MiB, 575.57.08\n5, NVIDIA A800-SXM4-80GB, 81920 MiB, 575.57.08",
+  "cpu": "model name\t: Intel(R) Xeon(R) Platinum 8350C CPU @ 2.60GHz",
+  "storage": "NAME    MODEL                SIZE\nnvme2n1 INTEL SSDPF2KX038T1  3.5T",
+  "base": "28813522cd95f1b49abcffa2d9a47616b507893e",
+  "first": "c10cd9a4e05ed8c223a22c921bcbd24c4783dc6c",
+  "combined": "1ebd407ddf5b08334d19e28455a585b2356e4684",
+  "fingerprints": {
+    "main": {
+      "vllm/config/engram.py": "7875933fb408d2642ff8ab9a10b85b9712eb01efc347e2f170548bc6bd8a938b",
+      "vllm/models/qwen4_exp/nvidia/ngram_embedding.py": "6360378fd24f19676b0b1cd8d0216b5843e85527de6a71e70a27bcebe679725f",
+      "vllm/models/qwen4_exp/nvidia/model_state.py": "0a0400d7aa519ba55d146bf00bcfa3aa22f54383a38280948df30608020dbc2a",
+      "vllm/fs_io_C.abi3.so": "70ab114d0660efaf607424455eb68a8e3321f779b7d094dbeff5d62739b2d388",
+      "vllm/_C_stable_libtorch.abi3.so": "92fe2df4827991ae1793b58aac6460596e123a488a4f1b7f0e22871a8f361d67",
+      "vllm/_moe_C_stable_libtorch.abi3.so": "de9e4cb9e2c26ff1094c3106aabf2dcbe249753338294bb859f5a6c2d3203a80",
+      "tests/models/qwen4_exp/test_ple.py": "6a024099d922c366d3b5bb8d680ea4cf17279f097978d9635f5a9c8b43e3f512"
+    },
+    "plain": {
+      "vllm/config/engram.py": "7875933fb408d2642ff8ab9a10b85b9712eb01efc347e2f170548bc6bd8a938b",
+      "vllm/models/qwen4_exp/nvidia/ngram_embedding.py": "6360378fd24f19676b0b1cd8d0216b5843e85527de6a71e70a27bcebe679725f",
+      "vllm/models/qwen4_exp/nvidia/model_state.py": "0a0400d7aa519ba55d146bf00bcfa3aa22f54383a38280948df30608020dbc2a",
+      "vllm/fs_io_C.abi3.so": "5e93687777a392daa0f935286e804e2089f95aac2f7c6728f9883552e47cb203",
+      "vllm/_C_stable_libtorch.abi3.so": "92fe2df4827991ae1793b58aac6460596e123a488a4f1b7f0e22871a8f361d67",
+      "vllm/_moe_C_stable_libtorch.abi3.so": "de9e4cb9e2c26ff1094c3106aabf2dcbe249753338294bb859f5a6c2d3203a80",
+      "tests/models/qwen4_exp/test_ple.py": "6a024099d922c366d3b5bb8d680ea4cf17279f097978d9635f5a9c8b43e3f512"
+    },
+    "pr": {
+      "vllm/config/engram.py": "9b6109a39ff29eda8c0317d7147258f88e24ebfaf9e0a4e95cb6a1cee5322aed",
+      "vllm/models/qwen4_exp/nvidia/ngram_embedding.py": "f7351e8c9f8d03ed75af583db62ef5c544b2b59b8b37646e3910b619ca0535a6",
+      "vllm/models/qwen4_exp/nvidia/model_state.py": "b7355e454f759c6619a97c20c53d82de44e2d3be71e2f20c789506d83a403133",
+      "vllm/fs_io_C.abi3.so": "809572b12f0b37c6c6f1a231a681c270fa6a4bdd7ddb579e6f85d9081df2073f",
+      "vllm/_C_stable_libtorch.abi3.so": "92fe2df4827991ae1793b58aac6460596e123a488a4f1b7f0e22871a8f361d67",
+      "vllm/_moe_C_stable_libtorch.abi3.so": "de9e4cb9e2c26ff1094c3106aabf2dcbe249753338294bb859f5a6c2d3203a80",
+      "tests/models/qwen4_exp/test_ple.py": "45389898334cfc38c7d3b7f4cfc110a6b69f07a8e3afe661c10dfcb6029646c0"
+    },
+    "pyonly": {
+      "vllm/config/engram.py": "83b0f3d98fe85e9ec41e9932db410fc46c7d08c8183451fa8a280e73af536feb",
+      "vllm/models/qwen4_exp/nvidia/ngram_embedding.py": "8b3b67d25b82834c42d16265c3d778c78e05ce610f9b96b9b567cf7aa9721adf",
+      "vllm/models/qwen4_exp/nvidia/model_state.py": "31c0bc457b9a61c0c7d48f354e4b41c3904733a503498a5833678af1fdbe36f3",
+      "vllm/models/qwen4_exp/nvidia/ple_prefetch.py": "20c368337a3b42429c642b0d478b429277580ed0c04d13e0d184981c323e1cd8",
+      "vllm/fs_io_C.abi3.so": "70ab114d0660efaf607424455eb68a8e3321f779b7d094dbeff5d62739b2d388",
+      "vllm/_C_stable_libtorch.abi3.so": "92fe2df4827991ae1793b58aac6460596e123a488a4f1b7f0e22871a8f361d67",
+      "vllm/_moe_C_stable_libtorch.abi3.so": "de9e4cb9e2c26ff1094c3106aabf2dcbe249753338294bb859f5a6c2d3203a80",
+      "tests/models/qwen4_exp/test_ple.py": "21b822eab5d1aee433e19aa702c9a61f12b7a59a7463a8bee9e9d4c70306590d"
+    },
+    "first": {
+      "vllm/config/engram.py": "83b0f3d98fe85e9ec41e9932db410fc46c7d08c8183451fa8a280e73af536feb",
+      "vllm/models/qwen4_exp/nvidia/ngram_embedding.py": "8b3b67d25b82834c42d16265c3d778c78e05ce610f9b96b9b567cf7aa9721adf",
+      "vllm/models/qwen4_exp/nvidia/model_state.py": "31c0bc457b9a61c0c7d48f354e4b41c3904733a503498a5833678af1fdbe36f3",
+      "vllm/models/qwen4_exp/nvidia/ple_prefetch.py": "20c368337a3b42429c642b0d478b429277580ed0c04d13e0d184981c323e1cd8",
+      "vllm/fs_io_C.abi3.so": "5e93687777a392daa0f935286e804e2089f95aac2f7c6728f9883552e47cb203",
+      "vllm/_C_stable_libtorch.abi3.so": "92fe2df4827991ae1793b58aac6460596e123a488a4f1b7f0e22871a8f361d67",
+      "vllm/_moe_C_stable_libtorch.abi3.so": "de9e4cb9e2c26ff1094c3106aabf2dcbe249753338294bb859f5a6c2d3203a80",
+      "tests/models/qwen4_exp/test_ple.py": "21b822eab5d1aee433e19aa702c9a61f12b7a59a7463a8bee9e9d4c70306590d"
+    },
+    "p28": {
+      "vllm/config/engram.py": "a6b5efd73f590111da2b05730da0835f526c990fe7fdd11df08186ddd43f4a01",
+      "vllm/models/qwen4_exp/nvidia/ngram_embedding.py": "7c9f9d565a6c8308952680e7d3354cda6d7e7043be417f1556fee73be4f29909",
+      "vllm/models/qwen4_exp/nvidia/model_state.py": "31c0bc457b9a61c0c7d48f354e4b41c3904733a503498a5833678af1fdbe36f3",
+      "vllm/models/qwen4_exp/nvidia/ple_prefetch.py": "20c368337a3b42429c642b0d478b429277580ed0c04d13e0d184981c323e1cd8",
+      "vllm/fs_io_C.abi3.so": "c608f5462fcb5ad8261820ca52f56980f2092de83f6eaa1a97c1d53563114858",
+      "vllm/_C_stable_libtorch.abi3.so": "92fe2df4827991ae1793b58aac6460596e123a488a4f1b7f0e22871a8f361d67",
+      "vllm/_moe_C_stable_libtorch.abi3.so": "de9e4cb9e2c26ff1094c3106aabf2dcbe249753338294bb859f5a6c2d3203a80",
+      "tests/models/qwen4_exp/test_ple.py": "ecec87801944d6e822504f4eca303031e2e6a7aedff7cb7f495f29dff34f6352"
+    },
+    "clean": {
+      "vllm/config/engram.py": "a6b5efd73f590111da2b05730da0835f526c990fe7fdd11df08186ddd43f4a01",
+      "vllm/models/qwen4_exp/nvidia/ngram_embedding.py": "7c9f9d565a6c8308952680e7d3354cda6d7e7043be417f1556fee73be4f29909",
+      "vllm/models/qwen4_exp/nvidia/model_state.py": "31c0bc457b9a61c0c7d48f354e4b41c3904733a503498a5833678af1fdbe36f3",
+      "vllm/models/qwen4_exp/nvidia/ple_prefetch.py": "20c368337a3b42429c642b0d478b429277580ed0c04d13e0d184981c323e1cd8",
+      "vllm/fs_io_C.abi3.so": "ce83e5024223f93f5dcdce7811abd5e99011058d25c45f808dd2faa7c1675d64",
+      "vllm/_C_stable_libtorch.abi3.so": "b41cf6a38647a4cc2063a88d0bbddd091104ad29c37959d85cf98fb7bb39f1ca",
+      "vllm/_moe_C_stable_libtorch.abi3.so": "15cb45981e3f3edf09a34e0a0d6b429ce788df65ff4975972e3f1d6deaa779c7",
+      "tests/models/qwen4_exp/test_ple.py": "ecec87801944d6e822504f4eca303031e2e6a7aedff7cb7f495f29dff34f6352"
+    }
+  },
+  "built": true
+}

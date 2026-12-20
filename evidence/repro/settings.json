@@ -1,0 +1,33 @@
+{
+  "model": "$MODEL",
+  "tensor_parallel_size": 2,
+  "distributed_executor_backend": "mp",
+  "dtype": "bfloat16",
+  "kv_cache_dtype": "bfloat16",
+  "enable_prefix_caching": false,
+  "async_scheduling": false,
+  "attention_config": {
+    "indexer_kv_dtype": "bf16"
+  },
+  "long_prefill_token_threshold": 512,
+  "max_num_batched_tokens": 4096,
+  "max_num_seqs": 16,
+  "max_model_len": 9216,
+  "enable_chunked_prefill": true,
+  "gpu_memory_utilization": 0.69,
+  "seed": 42,
+  "engram_config": {
+    "disk_offload": true
+  },
+  "compilation_config": {
+    "mode": 0,
+    "cudagraph_mode": "PIECEWISE",
+    "cudagraph_capture_sizes": [
+      128,
+      512,
+      1024,
+      4096
+    ],
+    "max_cudagraph_capture_size": 4096
+  }
+}

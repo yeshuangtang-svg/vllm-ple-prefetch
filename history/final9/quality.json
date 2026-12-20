@@ -1,0 +1,1668 @@
+[
+  {
+    "ref": "base_stable",
+    "candidate": "p28_stable",
+    "case": "long01_0",
+    "reference_case": "long01_0",
+    "tokens": true,
+    "top5": true,
+    "schedule": true,
+    "rows": true,
+    "logits": true,
+    "first_row": null,
+    "first_logits": null,
+    "maxerr": 0.0,
+    "invalid_changed": 0,
+    "kl_max": 0.0,
+    "hits": [
+      24576,
+      24576
+    ],
+    "counts": [
+      [
+        11,
+        11,
+        11,
+        11
+      ],
+      [
+        11,
+        11,
+        11,
+        11
+      ]
+    ],
+    "stable": [
+      [
+        110,
+        110
+      ],
+      [
+        110,
+        110
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": true
+  },
+  {
+    "ref": "base_stable",
+    "candidate": "fault_stable",
+    "case": "long01_0",
+    "reference_case": "long01_0",
+    "tokens": true,
+    "top5": true,
+    "schedule": true,
+    "rows": true,
+    "logits": true,
+    "first_row": null,
+    "first_logits": null,
+    "maxerr": 0.0,
+    "invalid_changed": 0,
+    "kl_max": 0.0,
+    "hits": [
+      24576,
+      24576
+    ],
+    "counts": [
+      [
+        11,
+        11,
+        11,
+        11
+      ],
+      [
+        11,
+        11,
+        11,
+        11
+      ]
+    ],
+    "stable": [
+      [
+        110,
+        110
+      ],
+      [
+        110,
+        110
+      ]
+    ],
+    "eio": [
+      1,
+      1
+    ],
+    "exact": true
+  },
+  {
+    "ref": "base_stable",
+    "candidate": "p28_stable",
+    "case": "long01_1",
+    "reference_case": "long01_1",
+    "tokens": true,
+    "top5": true,
+    "schedule": true,
+    "rows": true,
+    "logits": true,
+    "first_row": null,
+    "first_logits": null,
+    "maxerr": 0.0,
+    "invalid_changed": 0,
+    "kl_max": 0.0,
+    "hits": [
+      24576,
+      24576
+    ],
+    "counts": [
+      [
+        11,
+        11,
+        11,
+        11
+      ],
+      [
+        11,
+        11,
+        11,
+        11
+      ]
+    ],
+    "stable": [
+      [
+        110,
+        110
+      ],
+      [
+        110,
+        110
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": true
+  },
+  {
+    "ref": "base_stable",
+    "candidate": "base_stable",
+    "case": "long01_1",
+    "reference_case": "long01_0",
+    "tokens": true,
+    "top5": true,
+    "schedule": true,
+    "rows": true,
+    "logits": true,
+    "first_row": null,
+    "first_logits": null,
+    "maxerr": 0.0,
+    "invalid_changed": 0,
+    "kl_max": 0.0,
+    "hits": [
+      0,
+      0
+    ],
+    "counts": [
+      [
+        11,
+        11,
+        11,
+        11
+      ],
+      [
+        11,
+        11,
+        11,
+        11
+      ]
+    ],
+    "stable": [
+      [
+        110,
+        110
+      ],
+      [
+        110,
+        110
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": true
+  },
+  {
+    "ref": "p28_stable",
+    "candidate": "p28_stable",
+    "case": "long01_1",
+    "reference_case": "long01_0",
+    "tokens": true,
+    "top5": true,
+    "schedule": true,
+    "rows": true,
+    "logits": true,
+    "first_row": null,
+    "first_logits": null,
+    "maxerr": 0.0,
+    "invalid_changed": 0,
+    "kl_max": 0.0,
+    "hits": [
+      24576,
+      24576
+    ],
+    "counts": [
+      [
+        11,
+        11,
+        11,
+        11
+      ],
+      [
+        11,
+        11,
+        11,
+        11
+      ]
+    ],
+    "stable": [
+      [
+        110,
+        110
+      ],
+      [
+        110,
+        110
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": true
+  },
+  {
+    "ref": "base_stable",
+    "candidate": "p28_stable",
+    "case": "long01_2",
+    "reference_case": "long01_2",
+    "tokens": true,
+    "top5": true,
+    "schedule": true,
+    "rows": true,
+    "logits": true,
+    "first_row": null,
+    "first_logits": null,
+    "maxerr": 0.0,
+    "invalid_changed": 0,
+    "kl_max": 0.0,
+    "hits": [
+      24576,
+      24576
+    ],
+    "counts": [
+      [
+        11,
+        11,
+        11,
+        11
+      ],
+      [
+        11,
+        11,
+        11,
+        11
+      ]
+    ],
+    "stable": [
+      [
+        110,
+        110
+      ],
+      [
+        110,
+        110
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": true
+  },
+  {
+    "ref": "base_stable",
+    "candidate": "base_stable",
+    "case": "long01_2",
+    "reference_case": "long01_0",
+    "tokens": true,
+    "top5": true,
+    "schedule": true,
+    "rows": true,
+    "logits": true,
+    "first_row": null,
+    "first_logits": null,
+    "maxerr": 0.0,
+    "invalid_changed": 0,
+    "kl_max": 0.0,
+    "hits": [
+      0,
+      0
+    ],
+    "counts": [
+      [
+        11,
+        11,
+        11,
+        11
+      ],
+      [
+        11,
+        11,
+        11,
+        11
+      ]
+    ],
+    "stable": [
+      [
+        110,
+        110
+      ],
+      [
+        110,
+        110
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": true
+  },
+  {
+    "ref": "p28_stable",
+    "candidate": "p28_stable",
+    "case": "long01_2",
+    "reference_case": "long01_0",
+    "tokens": true,
+    "top5": true,
+    "schedule": true,
+    "rows": true,
+    "logits": true,
+    "first_row": null,
+    "first_logits": null,
+    "maxerr": 0.0,
+    "invalid_changed": 0,
+    "kl_max": 0.0,
+    "hits": [
+      24576,
+      24576
+    ],
+    "counts": [
+      [
+        11,
+        11,
+        11,
+        11
+      ],
+      [
+        11,
+        11,
+        11,
+        11
+      ]
+    ],
+    "stable": [
+      [
+        110,
+        110
+      ],
+      [
+        110,
+        110
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": true
+  },
+  {
+    "ref": "base_stable",
+    "candidate": "p28_stable",
+    "case": "long02_0",
+    "reference_case": "long02_0",
+    "tokens": true,
+    "top5": true,
+    "schedule": true,
+    "rows": true,
+    "logits": true,
+    "first_row": null,
+    "first_logits": null,
+    "maxerr": 0.0,
+    "invalid_changed": 0,
+    "kl_max": 0.0,
+    "hits": [
+      122880,
+      122880
+    ],
+    "counts": [
+      [
+        23,
+        23,
+        23,
+        23
+      ],
+      [
+        23,
+        23,
+        23,
+        23
+      ]
+    ],
+    "stable": [
+      [
+        310,
+        310
+      ],
+      [
+        310,
+        310
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": true
+  },
+  {
+    "ref": "base_stable",
+    "candidate": "fault128_stable",
+    "case": "long02_0",
+    "reference_case": "long02_0",
+    "tokens": true,
+    "top5": true,
+    "schedule": true,
+    "rows": true,
+    "logits": true,
+    "first_row": null,
+    "first_logits": null,
+    "maxerr": 0.0,
+    "invalid_changed": 0,
+    "kl_max": 0.0,
+    "hits": [
+      122880,
+      122880
+    ],
+    "counts": [
+      [
+        23,
+        23,
+        23,
+        23
+      ],
+      [
+        23,
+        23,
+        23,
+        23
+      ]
+    ],
+    "stable": [
+      [
+        310,
+        310
+      ],
+      [
+        310,
+        310
+      ]
+    ],
+    "eio": [
+      1,
+      1
+    ],
+    "exact": true
+  },
+  {
+    "ref": "base_stable",
+    "candidate": "p28_stable",
+    "case": "long02_1",
+    "reference_case": "long02_1",
+    "tokens": true,
+    "top5": true,
+    "schedule": true,
+    "rows": true,
+    "logits": true,
+    "first_row": null,
+    "first_logits": null,
+    "maxerr": 0.0,
+    "invalid_changed": 0,
+    "kl_max": 0.0,
+    "hits": [
+      122880,
+      122880
+    ],
+    "counts": [
+      [
+        23,
+        23,
+        23,
+        23
+      ],
+      [
+        23,
+        23,
+        23,
+        23
+      ]
+    ],
+    "stable": [
+      [
+        310,
+        310
+      ],
+      [
+        310,
+        310
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": true
+  },
+  {
+    "ref": "base_stable",
+    "candidate": "base_stable",
+    "case": "long02_1",
+    "reference_case": "long02_0",
+    "tokens": true,
+    "top5": true,
+    "schedule": true,
+    "rows": true,
+    "logits": true,
+    "first_row": null,
+    "first_logits": null,
+    "maxerr": 0.0,
+    "invalid_changed": 0,
+    "kl_max": 0.0,
+    "hits": [
+      0,
+      0
+    ],
+    "counts": [
+      [
+        23,
+        23,
+        23,
+        23
+      ],
+      [
+        23,
+        23,
+        23,
+        23
+      ]
+    ],
+    "stable": [
+      [
+        310,
+        310
+      ],
+      [
+        310,
+        310
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": true
+  },
+  {
+    "ref": "p28_stable",
+    "candidate": "p28_stable",
+    "case": "long02_1",
+    "reference_case": "long02_0",
+    "tokens": true,
+    "top5": true,
+    "schedule": true,
+    "rows": true,
+    "logits": true,
+    "first_row": null,
+    "first_logits": null,
+    "maxerr": 0.0,
+    "invalid_changed": 0,
+    "kl_max": 0.0,
+    "hits": [
+      122880,
+      122880
+    ],
+    "counts": [
+      [
+        23,
+        23,
+        23,
+        23
+      ],
+      [
+        23,
+        23,
+        23,
+        23
+      ]
+    ],
+    "stable": [
+      [
+        310,
+        310
+      ],
+      [
+        310,
+        310
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": true
+  },
+  {
+    "ref": "base_stable",
+    "candidate": "p28_stable",
+    "case": "long02_2",
+    "reference_case": "long02_2",
+    "tokens": true,
+    "top5": true,
+    "schedule": true,
+    "rows": true,
+    "logits": true,
+    "first_row": null,
+    "first_logits": null,
+    "maxerr": 0.0,
+    "invalid_changed": 0,
+    "kl_max": 0.0,
+    "hits": [
+      122880,
+      122880
+    ],
+    "counts": [
+      [
+        23,
+        23,
+        23,
+        23
+      ],
+      [
+        23,
+        23,
+        23,
+        23
+      ]
+    ],
+    "stable": [
+      [
+        310,
+        310
+      ],
+      [
+        310,
+        310
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": true
+  },
+  {
+    "ref": "base_stable",
+    "candidate": "base_stable",
+    "case": "long02_2",
+    "reference_case": "long02_0",
+    "tokens": true,
+    "top5": true,
+    "schedule": true,
+    "rows": true,
+    "logits": true,
+    "first_row": null,
+    "first_logits": null,
+    "maxerr": 0.0,
+    "invalid_changed": 0,
+    "kl_max": 0.0,
+    "hits": [
+      0,
+      0
+    ],
+    "counts": [
+      [
+        23,
+        23,
+        23,
+        23
+      ],
+      [
+        23,
+        23,
+        23,
+        23
+      ]
+    ],
+    "stable": [
+      [
+        310,
+        310
+      ],
+      [
+        310,
+        310
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": true
+  },
+  {
+    "ref": "p28_stable",
+    "candidate": "p28_stable",
+    "case": "long02_2",
+    "reference_case": "long02_0",
+    "tokens": true,
+    "top5": true,
+    "schedule": true,
+    "rows": true,
+    "logits": true,
+    "first_row": null,
+    "first_logits": null,
+    "maxerr": 0.0,
+    "invalid_changed": 0,
+    "kl_max": 0.0,
+    "hits": [
+      122880,
+      122880
+    ],
+    "counts": [
+      [
+        23,
+        23,
+        23,
+        23
+      ],
+      [
+        23,
+        23,
+        23,
+        23
+      ]
+    ],
+    "stable": [
+      [
+        310,
+        310
+      ],
+      [
+        310,
+        310
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": true
+  },
+  {
+    "ref": "base_stable",
+    "candidate": "p28_stable",
+    "case": "long00_0",
+    "reference_case": "long00_0",
+    "tokens": true,
+    "top5": true,
+    "schedule": true,
+    "rows": true,
+    "logits": true,
+    "first_row": null,
+    "first_logits": null,
+    "maxerr": 0.0,
+    "invalid_changed": 0,
+    "kl_max": 0.0,
+    "hits": [
+      0,
+      0
+    ],
+    "counts": [
+      [
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        8,
+        8,
+        8,
+        8
+      ]
+    ],
+    "stable": [
+      [
+        80,
+        80
+      ],
+      [
+        80,
+        80
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": true
+  },
+  {
+    "ref": "base_stable",
+    "candidate": "p28_stable",
+    "case": "long04_0",
+    "reference_case": "long04_0",
+    "tokens": true,
+    "top5": true,
+    "schedule": true,
+    "rows": true,
+    "logits": true,
+    "first_row": null,
+    "first_logits": null,
+    "maxerr": 0.0,
+    "invalid_changed": 0,
+    "kl_max": 0.0,
+    "hits": [
+      73719,
+      73719
+    ],
+    "counts": [
+      [
+        24,
+        24,
+        24,
+        24
+      ],
+      [
+        24,
+        24,
+        24,
+        24
+      ]
+    ],
+    "stable": [
+      [
+        370,
+        370
+      ],
+      [
+        370,
+        370
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": true
+  },
+  {
+    "ref": "base_native",
+    "candidate": "p28_native",
+    "case": "long01_0",
+    "reference_case": "long01_0",
+    "tokens": false,
+    "top5": false,
+    "schedule": true,
+    "rows": false,
+    "logits": false,
+    "first_row": 6,
+    "first_logits": 1,
+    "maxerr": 13.0,
+    "invalid_changed": 0,
+    "kl_max": 3.749517277874365,
+    "hits": [
+      24576,
+      24576
+    ],
+    "counts": [
+      [
+        11,
+        11,
+        11,
+        11
+      ],
+      [
+        11,
+        11,
+        11,
+        11
+      ]
+    ],
+    "stable": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": false
+  },
+  {
+    "ref": "base_native",
+    "candidate": "p28_native",
+    "case": "long01_1",
+    "reference_case": "long01_1",
+    "tokens": true,
+    "top5": false,
+    "schedule": true,
+    "rows": true,
+    "logits": false,
+    "first_row": null,
+    "first_logits": 1,
+    "maxerr": 3.21875,
+    "invalid_changed": 0,
+    "kl_max": 0.029447800973771587,
+    "hits": [
+      24576,
+      24576
+    ],
+    "counts": [
+      [
+        11,
+        11,
+        11,
+        11
+      ],
+      [
+        11,
+        11,
+        11,
+        11
+      ]
+    ],
+    "stable": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": false
+  },
+  {
+    "ref": "base_native",
+    "candidate": "base_native",
+    "case": "long01_1",
+    "reference_case": "long01_0",
+    "tokens": false,
+    "top5": false,
+    "schedule": true,
+    "rows": false,
+    "logits": false,
+    "first_row": 6,
+    "first_logits": 1,
+    "maxerr": 12.78125,
+    "invalid_changed": 0,
+    "kl_max": 3.872991241720344,
+    "hits": [
+      0,
+      0
+    ],
+    "counts": [
+      [
+        11,
+        11,
+        11,
+        11
+      ],
+      [
+        11,
+        11,
+        11,
+        11
+      ]
+    ],
+    "stable": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": false
+  },
+  {
+    "ref": "p28_native",
+    "candidate": "p28_native",
+    "case": "long01_1",
+    "reference_case": "long01_0",
+    "tokens": true,
+    "top5": false,
+    "schedule": true,
+    "rows": true,
+    "logits": false,
+    "first_row": null,
+    "first_logits": 1,
+    "maxerr": 2.140625,
+    "invalid_changed": 0,
+    "kl_max": 0.03452405510161902,
+    "hits": [
+      24576,
+      24576
+    ],
+    "counts": [
+      [
+        11,
+        11,
+        11,
+        11
+      ],
+      [
+        11,
+        11,
+        11,
+        11
+      ]
+    ],
+    "stable": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": false
+  },
+  {
+    "ref": "base_native",
+    "candidate": "p28_native",
+    "case": "long01_2",
+    "reference_case": "long01_2",
+    "tokens": false,
+    "top5": false,
+    "schedule": true,
+    "rows": false,
+    "logits": false,
+    "first_row": 6,
+    "first_logits": 1,
+    "maxerr": 15.328125,
+    "invalid_changed": 0,
+    "kl_max": 7.14669413201424,
+    "hits": [
+      24576,
+      24576
+    ],
+    "counts": [
+      [
+        11,
+        11,
+        11,
+        11
+      ],
+      [
+        11,
+        11,
+        11,
+        11
+      ]
+    ],
+    "stable": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": false
+  },
+  {
+    "ref": "base_native",
+    "candidate": "base_native",
+    "case": "long01_2",
+    "reference_case": "long01_0",
+    "tokens": false,
+    "top5": false,
+    "schedule": true,
+    "rows": false,
+    "logits": false,
+    "first_row": 6,
+    "first_logits": 1,
+    "maxerr": 12.53125,
+    "invalid_changed": 0,
+    "kl_max": 3.9972203642149324,
+    "hits": [
+      0,
+      0
+    ],
+    "counts": [
+      [
+        11,
+        11,
+        11,
+        11
+      ],
+      [
+        11,
+        11,
+        11,
+        11
+      ]
+    ],
+    "stable": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": false
+  },
+  {
+    "ref": "p28_native",
+    "candidate": "p28_native",
+    "case": "long01_2",
+    "reference_case": "long01_0",
+    "tokens": false,
+    "top5": false,
+    "schedule": true,
+    "rows": false,
+    "logits": false,
+    "first_row": 6,
+    "first_logits": 1,
+    "maxerr": 14.4609375,
+    "invalid_changed": 0,
+    "kl_max": 7.1436112059275,
+    "hits": [
+      24576,
+      24576
+    ],
+    "counts": [
+      [
+        11,
+        11,
+        11,
+        11
+      ],
+      [
+        11,
+        11,
+        11,
+        11
+      ]
+    ],
+    "stable": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": false
+  },
+  {
+    "ref": "base_native",
+    "candidate": "p28_native",
+    "case": "long02_0",
+    "reference_case": "long02_0",
+    "tokens": true,
+    "top5": false,
+    "schedule": true,
+    "rows": true,
+    "logits": false,
+    "first_row": null,
+    "first_logits": 1,
+    "maxerr": 1.12158203125,
+    "invalid_changed": 0,
+    "kl_max": 0.018928793032738776,
+    "hits": [
+      122880,
+      122880
+    ],
+    "counts": [
+      [
+        23,
+        23,
+        23,
+        23
+      ],
+      [
+        23,
+        23,
+        23,
+        23
+      ]
+    ],
+    "stable": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": false
+  },
+  {
+    "ref": "base_native",
+    "candidate": "p28_native",
+    "case": "long02_1",
+    "reference_case": "long02_1",
+    "tokens": true,
+    "top5": false,
+    "schedule": true,
+    "rows": true,
+    "logits": false,
+    "first_row": null,
+    "first_logits": 1,
+    "maxerr": 1.7578125,
+    "invalid_changed": 0,
+    "kl_max": 0.11363517470470216,
+    "hits": [
+      122880,
+      122880
+    ],
+    "counts": [
+      [
+        23,
+        23,
+        23,
+        23
+      ],
+      [
+        23,
+        23,
+        23,
+        23
+      ]
+    ],
+    "stable": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": false
+  },
+  {
+    "ref": "base_native",
+    "candidate": "base_native",
+    "case": "long02_1",
+    "reference_case": "long02_0",
+    "tokens": true,
+    "top5": false,
+    "schedule": true,
+    "rows": true,
+    "logits": false,
+    "first_row": null,
+    "first_logits": 1,
+    "maxerr": 1.7734375,
+    "invalid_changed": 0,
+    "kl_max": 0.07380115977173676,
+    "hits": [
+      0,
+      0
+    ],
+    "counts": [
+      [
+        23,
+        23,
+        23,
+        23
+      ],
+      [
+        23,
+        23,
+        23,
+        23
+      ]
+    ],
+    "stable": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": false
+  },
+  {
+    "ref": "p28_native",
+    "candidate": "p28_native",
+    "case": "long02_1",
+    "reference_case": "long02_0",
+    "tokens": true,
+    "top5": false,
+    "schedule": true,
+    "rows": true,
+    "logits": false,
+    "first_row": null,
+    "first_logits": 1,
+    "maxerr": 1.2734375,
+    "invalid_changed": 0,
+    "kl_max": 0.041400470391648625,
+    "hits": [
+      122880,
+      122880
+    ],
+    "counts": [
+      [
+        23,
+        23,
+        23,
+        23
+      ],
+      [
+        23,
+        23,
+        23,
+        23
+      ]
+    ],
+    "stable": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": false
+  },
+  {
+    "ref": "base_native",
+    "candidate": "p28_native",
+    "case": "long02_2",
+    "reference_case": "long02_2",
+    "tokens": true,
+    "top5": false,
+    "schedule": true,
+    "rows": true,
+    "logits": false,
+    "first_row": null,
+    "first_logits": 1,
+    "maxerr": 1.0,
+    "invalid_changed": 0,
+    "kl_max": 0.015654589543507264,
+    "hits": [
+      122880,
+      122880
+    ],
+    "counts": [
+      [
+        23,
+        23,
+        23,
+        23
+      ],
+      [
+        23,
+        23,
+        23,
+        23
+      ]
+    ],
+    "stable": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": false
+  },
+  {
+    "ref": "base_native",
+    "candidate": "base_native",
+    "case": "long02_2",
+    "reference_case": "long02_0",
+    "tokens": true,
+    "top5": false,
+    "schedule": true,
+    "rows": true,
+    "logits": false,
+    "first_row": null,
+    "first_logits": 1,
+    "maxerr": 0.875,
+    "invalid_changed": 0,
+    "kl_max": 0.01035939924148835,
+    "hits": [
+      0,
+      0
+    ],
+    "counts": [
+      [
+        23,
+        23,
+        23,
+        23
+      ],
+      [
+        23,
+        23,
+        23,
+        23
+      ]
+    ],
+    "stable": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": false
+  },
+  {
+    "ref": "p28_native",
+    "candidate": "p28_native",
+    "case": "long02_2",
+    "reference_case": "long02_0",
+    "tokens": true,
+    "top5": false,
+    "schedule": true,
+    "rows": true,
+    "logits": false,
+    "first_row": null,
+    "first_logits": 1,
+    "maxerr": 1.40283203125,
+    "invalid_changed": 0,
+    "kl_max": 0.02137974672683128,
+    "hits": [
+      122880,
+      122880
+    ],
+    "counts": [
+      [
+        23,
+        23,
+        23,
+        23
+      ],
+      [
+        23,
+        23,
+        23,
+        23
+      ]
+    ],
+    "stable": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": false
+  },
+  {
+    "ref": "base_native",
+    "candidate": "p28_native",
+    "case": "long00_0",
+    "reference_case": "long00_0",
+    "tokens": false,
+    "top5": false,
+    "schedule": true,
+    "rows": false,
+    "logits": false,
+    "first_row": 3,
+    "first_logits": 1,
+    "maxerr": 10.40625,
+    "invalid_changed": 0,
+    "kl_max": 3.2354981560903058,
+    "hits": [
+      0,
+      0
+    ],
+    "counts": [
+      [
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        8,
+        8,
+        8,
+        8
+      ]
+    ],
+    "stable": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": false
+  },
+  {
+    "ref": "base_native",
+    "candidate": "p28_native",
+    "case": "long04_0",
+    "reference_case": "long04_0",
+    "tokens": false,
+    "top5": false,
+    "schedule": true,
+    "rows": false,
+    "logits": false,
+    "first_row": 20,
+    "first_logits": 1,
+    "maxerr": 8.2109375,
+    "invalid_changed": 0,
+    "kl_max": 2.554408429417508,
+    "hits": [
+      73719,
+      73719
+    ],
+    "counts": [
+      [
+        24,
+        24,
+        24,
+        24
+      ],
+      [
+        24,
+        24,
+        24,
+        24
+      ]
+    ],
+    "stable": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "eio": [
+      0,
+      0
+    ],
+    "exact": false
+  }
+]

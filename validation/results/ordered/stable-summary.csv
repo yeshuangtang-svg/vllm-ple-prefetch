@@ -1,0 +1,4 @@
+stage,variant,case,n,first,exact,steps,ids,rows,device,logits,log_steps,nan
+stable,p28,longmix0,2,2,2,20,20,20,0,20,20,0
+stable,p28,longmix1,4,4,4,20,20,20,0,20,20,0
+stable,p28,longmix2,8,8,8,18,18,18,0,18,18,0

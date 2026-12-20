@@ -1,0 +1,9 @@
+{
+  "async_requested": true,
+  "breakable_graph": true,
+  "io_uring": false,
+  "direct_open_errors": 0,
+  "direct_read_errors": 0,
+  "prefetch_errors": 0,
+  "jit_warnings": 0
+}

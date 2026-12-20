@@ -1,0 +1,465 @@
+--- a/vllm/models/qwen4_exp/nvidia/ngram_embedding.py
++++ b/vllm/models/qwen4_exp/nvidia/ngram_embedding.py
+@@ -6,11 +6,11 @@
+ import os
+ from collections.abc import Iterable
+ from concurrent.futures import Future, ThreadPoolExecutor
++from typing import NamedTuple
+ 
+ import torch
+ from torch import nn
+ from transformers import Qwen4ExpTextConfig
+-
+ from vllm.config import get_current_vllm_config
+ from vllm.distributed import get_engram_dp_group, get_etp_group, get_tp_group
+ from vllm.distributed.engram_pool import EngramTable, get_engram_pool
+@@ -82,6 +82,21 @@
+     return "", 0
+ 
+ 
++class _RequestSpan(NamedTuple):
++    request_id: str
++    position: int
++    offset: int
++    count: int
++
++
++class _PrefetchedRows(NamedTuple):
++    # Request order for direct copies, sorted ids for the general fallback.
++    ids: torch.Tensor
++    distinct: torch.Tensor
++    packed: dict[str, torch.Tensor]
++    spans: tuple[_RequestSpan, ...] = ()
++
++
+ class Qwen4ExpPLEDiskOffloadEmbedding(Qwen4ExpPLEHostStagedEmbedding):
+     """PLE rows read on the host from the checkpoint shard files.
+ 
+@@ -115,7 +130,7 @@
+                 name: torch.empty_like(rows)
+                 for name, rows in self._distinct_rows.items()
+             }
+-            self._next_read: tuple[Future, torch.Tensor] | None = None
++            self._next_read: Future[_PrefetchedRows] | None = None
+         self._shards: dict[str, dict[int, torch.Tensor]] = {n: {} for n in self._planes}
+         self._shard_size = 0
+         self._bound = False
+@@ -232,14 +247,106 @@
+         shard = ids // self._shard_size
+         return ids, inverse, shard, ids - shard * self._shard_size
+ 
++    # Immutable snapshots; the background task never reads the live batch.
++    _current_spans: tuple[_RequestSpan, ...] = ()
++    _future_spans: tuple[_RequestSpan, ...] = ()
++
++    def set_request_spans(
++        self, current: tuple[_RequestSpan, ...], future: tuple[_RequestSpan, ...]
++    ) -> None:
++        self._current_spans = current
++        self._future_spans = future
++
++    def _copy_request_spans(
++        self, ids: torch.Tensor, prediction: _PrefetchedRows
++    ) -> list[slice]:
++        """Copy verified interior runs. A request ID is only a lookup hint."""
++        by_request = {p.request_id: p for p in prediction.spans}
++        cursor = 0
++        gaps: list[slice] = []
++        for now in self._current_spans:
++            prev = by_request.get(now.request_id)
++            if prev is None:
++                continue
++            start = max(now.position, prev.position)
++            end = min(now.position + now.count, prev.position + prev.count)
++            n = end - start
++            dst = now.offset + start - now.position
++            src = prev.offset + start - prev.position
++            if (
++                n <= 0
++                or dst < cursor
++                or src < 0
++                or dst + n > len(ids)
++                or src + n > len(prediction.ids)
++            ):
++                continue
++            if not torch.equal(ids[dst : dst + n], prediction.ids[src : src + n]):
++                continue
++            if cursor < dst:
++                gaps.append(slice(cursor, dst))
++            for name, (_, host) in self._planes.items():
++                host[dst : dst + n].view(torch.uint8).copy_(
++                    prediction.packed[name][src : src + n]
++                )
++            cursor = dst + n
++        if cursor < len(ids):
++            gaps.append(slice(cursor, len(ids)))
++        return gaps
++
++    def _copy_predicted_rows(
++        self, ids: torch.Tensor, prediction: _PrefetchedRows
++    ) -> slice:
++        """Copy a matching span, returning the range still to gather.
++
++        Mixed prefill/decode steps can add tokens before or after the
++        predicted chunk. Compare actual row ids, never request positions.
++        """
++        expected = prediction.ids
++        count = min(len(ids), len(expected))
++        if not count:
++            return slice(None)
++        if torch.equal(ids[:count], expected[:count]):
++            match = slice(count)
++            remaining = slice(count, None)
++        elif len(ids) != len(expected) and torch.equal(ids[-count:], expected[-count:]):
++            match = slice(-count, None)
++            remaining = slice(-count)
++        else:
++            return slice(None)
++
++        for name, (_, host) in self._planes.items():
++            target = host[: len(ids)][match].view(torch.uint8)
++            target.copy_(prediction.packed[name][match])
++        return remaining
++
+     def _gather_host_rows(self, ids: torch.Tensor) -> None:
+-        predicted = self._take_next_read() if self._overlap else None
++        prediction = self._take_next_read() if self._overlap else None
+         num_tokens = ids.shape[0]
+         if not self._fds:
+             for _, host in self._planes.values():
+                 host[:num_tokens].view(torch.uint8).zero_()
+             return
+-        ids, inverse, shard, local = self._distinct_ids(ids.flatten())
++
++        gaps = [slice(None)]
++        predicted = None
++        if prediction is not None:
++            remaining = self._copy_predicted_rows(ids, prediction)
++            if remaining == slice(None) and prediction.spans and self._current_spans:
++                gaps = self._copy_request_spans(ids, prediction)
++            else:
++                gaps = [remaining]
++            if not gaps:
++                return
++            predicted = prediction.distinct
++
++        # Across all gaps deduplicate just once, including repeated rows.
++        unmatched = (
++            ids[gaps[0]] if len(gaps) == 1 else torch.cat([ids[g] for g in gaps])
++        )
++        if not unmatched.numel():
++            return
++        ids, inverse, shard, local = self._distinct_ids(unmatched.flatten())
+         hit = None
+         if predicted is not None and predicted.numel():
+             pos = torch.searchsorted(predicted, ids).clamp_(max=predicted.numel() - 1)
+@@ -255,8 +362,13 @@
+                     missed = rows.new_empty(miss.numel(), rows.shape[1])
+                     self._read_rows(name, shard[miss], local[miss], missed)
+                     rows[miss] = missed
+-            out = host[:num_tokens].flatten(0, 1).view(torch.uint8)
+-            torch.index_select(rows, 0, inverse, out=out)
++            offset = 0
++            for gap in gaps:
++                out = host[:num_tokens][gap].flatten(0, 1).view(torch.uint8)
++                torch.index_select(
++                    rows, 0, inverse[offset : offset + len(out)], out=out
++                )
++                offset += len(out)
+ 
+     def start_next_read(self, num_tokens: int) -> None:
+         """Read the rows of `_next_ids[:num_tokens]` on the overlap thread.
+@@ -267,27 +379,35 @@
+         self._take_next_read()
+         if not self._fds or not num_tokens:
+             return
+-        ids, _, shard, local = self._distinct_ids(self._next_ids[:num_tokens].flatten())
+-
+-        def read() -> None:
++        # The runner may overwrite the transfer buffer before the worker runs.
++        expected = self._next_ids[:num_tokens].clone()
++        spans = self._future_spans
++
++        @torch.inference_mode()
++        def read() -> _PrefetchedRows:
++            ids, inverse, shard, local = self._distinct_ids(expected.flatten())
++            packed = {}
+             for name, rows in self._next_rows.items():
+-                self._read_rows(name, shard, local, rows[: ids.numel()])
+-
+-        self._next_read = (_overlap_executor().submit(read), ids)
+-
+-    def _take_next_read(self) -> torch.Tensor | None:
+-        """Wait for the pending overlap read and return the ids it read."""
++                distinct = rows[: ids.numel()]
++                self._read_rows(name, shard, local, distinct)
++                # Keep the sorted rows intact for arbitrary scheduler changes.
++                packed[name] = torch.index_select(distinct, 0, inverse).view(
++                    num_tokens, -1, distinct.shape[1]
++                )
++            return _PrefetchedRows(expected, ids, packed, spans)
++
++        self._next_read = _overlap_executor().submit(read)
++
++    def _take_next_read(self) -> _PrefetchedRows | None:
+         pending, self._next_read = self._next_read, None
+         if pending is None:
+             return None
+-        future, ids = pending
+         try:
+-            future.result()
++            return pending.result()
+         except Exception as e:
+             # The step reads the rows itself and reports any real error.
+             logger.warning("PLE overlap read failed, reading the rows now: %s", e)
+             return None
+-        return ids
+ 
+     def _read_rows(
+         self,
+--- a/vllm/models/qwen4_exp/nvidia/model_state.py
++++ b/vllm/models/qwen4_exp/nvidia/model_state.py
+@@ -7,7 +7,6 @@
+ import numpy as np
+ import torch
+ import torch.nn as nn
+-
+ from vllm.config import VllmConfig
+ from vllm.v1.worker.gpu.input_batch import InputBatch
+ from vllm.v1.worker.gpu.mm.encoder_cache import EncoderCache
+@@ -16,7 +15,9 @@
+ 
+ from .ngram_embedding import (
+     Qwen4ExpNGramEmbedding,
++    Qwen4ExpPLEDiskOffloadEmbedding,
+     Qwen4ExpPLEHostStagedEmbedding,
++    _RequestSpan,
+     stage_host_rows,
+ )
+ 
+@@ -105,6 +106,29 @@
+         )
+         return context
+ 
++    @staticmethod
++    def _request_spans(
++        batch: InputBatch,
++    ) -> tuple[tuple[_RequestSpan, ...], tuple[_RequestSpan, ...]]:
++        """Mirror the predictor's row order using only CPU scheduler data."""
++        current: list[_RequestSpan] = []
++        predicted: list[_RequestSpan] = []
++        dst = src = 0
++        for i in range(batch.num_reqs):
++            count = int(batch.num_scheduled_tokens[i])
++            if count and batch.is_prefilling_np[i]:
++                key = batch.req_ids[i]
++                pos = int(batch.num_computed_prefill_tokens_np[i])
++                current.append(_RequestSpan(key, pos, dst, count))
++                end = pos + count
++                size = min(count, int(batch.prefill_len_np[i]) - end)
++                if size > 0:
++                    predicted.append(_RequestSpan(key, end, src, size))
++                    src += size
++            # Decode requests also occupy space in the current batch.
++            dst += count
++        return tuple(current), tuple(predicted)
++
+     def _predict_next_chunk(
+         self,
+         input_batch: InputBatch,
+@@ -174,6 +198,15 @@
+                 if self.disk_offload_overlap
+                 else None
+             )
++            if self.disk_offload_overlap:
++                spans = (
++                    self._request_spans(input_batch)
++                    if input_batch.has_prefill
++                    else ((), ())
++                )
++                for _, embedding in self.host_staged_modules:
++                    if isinstance(embedding, Qwen4ExpPLEDiskOffloadEmbedding):
++                        embedding.set_request_spans(*spans)
+             stage_host_rows(
+                 self.host_staged_modules,
+                 input_batch.input_ids,
+--- a/tests/models/qwen4_exp/test_ple.py
++++ b/tests/models/qwen4_exp/test_ple.py
+@@ -13,19 +13,18 @@
+ import numpy as np
+ import pytest
+ import torch
+-from compressed_tensors.quantization import QuantizationArgs
+-from safetensors import safe_open
+-from safetensors.torch import save_file
+-from torch import nn
+-from torch.nn import functional as F
+-from transformers import Qwen4ExpConfig, Qwen4ExpTextConfig
+-
+ import vllm.model_executor.layers.vocab_parallel_embedding as embedding_module
+ import vllm.model_executor.parameter as parameter_module
+ import vllm.models.qwen4_exp.common.ngram_embedding as ngram_embedding_module
+ import vllm.models.qwen4_exp.nvidia.ngram_embedding as nvidia_ngram_embedding_module
+ import vllm.utils.gpu_sync_debug as gpu_sync_debug
++from compressed_tensors.quantization import QuantizationArgs
++from safetensors import safe_open
++from safetensors.torch import save_file
+ from tests.v1.attention.utils import BatchSpec, create_common_attn_metadata
++from torch import nn
++from torch.nn import functional as F
++from transformers import Qwen4ExpConfig, Qwen4ExpTextConfig
+ from vllm.config import (
+     EngramConfig,
+     ModelConfig,
+@@ -1581,6 +1580,71 @@
+         expected = resident(hidden_states, input_ids, query_start_loc, ngram_context)
+         assert torch.equal(output.view(torch.uint8), expected.view(torch.uint8))
+     assert failed
++    assert embedding._next_read is None
++
++
++@pytest.mark.parametrize(
++    ("predicted", "actual"),
++    [
++        ([1, 2, 1], [1, 2, 1]),  # Exact, including a duplicate.
++        ([1, 2], [1, 2, 3]),  # Extra decode token at the end.
++        ([1, 2], [3, 1, 2]),  # Extra decode token at the front.
++        ([1, 2, 3], [1, 2]),  # Shortened prefix.
++        ([1, 2, 3], [2, 3]),  # Shortened suffix.
++        ([1, 2], [2, 1]),  # Reordered requests.
++        ([1, 2], [3, 4]),  # New requests after cancellation.
++    ],
++)
++def test_disk_offload_predicted_spans(
++    monkeypatch, predicted: list[int], actual: list[int]
++) -> None:
++    """Use CPU byte planes to cover the weight and scale scatter paths."""
++    embedding = object.__new__(Qwen4ExpPLEDiskOffloadEmbedding)
++    embedding._overlap = True
++    embedding._fds = {"test": 1}
++    embedding._next_read = None
++    embedding.org_vocab_size = 16
++    embedding._shard_size = 16
++    embedding._next_ids = torch.zeros((4, 2), dtype=torch.int64)
++    embedding._planes = {}
++    embedding._next_rows = {}
++    embedding._distinct_rows = {}
++    tables = {}
++    for name, width in (("weight", 8), ("weight_scale", 2)):
++        tables[name] = torch.arange(16 * width, dtype=torch.uint8).view(16, width)
++        host = torch.full((4, 2, width), 255, dtype=torch.uint8)
++        embedding._planes[name] = (None, host)
++        embedding._next_rows[name] = torch.empty((8, width), dtype=torch.uint8)
++        embedding._distinct_rows[name] = torch.empty((8, width), dtype=torch.uint8)
++
++    reads = []
++
++    def read(name, shard, local, rows):
++        if name == "weight":
++            reads.extend(local.tolist())
++        rows.copy_(tables[name][local])
++
++    monkeypatch.setattr(embedding, "_read_rows", read)
++
++    def tokens(values):
++        return torch.tensor([[i, i + 5] for i in values])
++
++    expected = tokens(predicted)
++    ids = tokens(actual)
++    embedding._next_ids[: len(predicted)].copy_(expected)
++    embedding.start_next_read(len(predicted))
++    embedding._next_ids.zero_()
++    if predicted == actual:
++        # The worker already built the final ordering. No second sort.
++        embedding._next_read.result()
++        monkeypatch.setattr(embedding, "_distinct_ids", lambda _: pytest.fail("resort"))
++    embedding._gather_host_rows(ids)
++    for name, (_, host) in embedding._planes.items():
++        assert torch.equal(host[: len(actual)], tables[name][ids])
++        assert (host[len(actual) :] == 255).all()
++    # Do not issue a second disk read for a row already fetched.
++    all_ids = expected.flatten().tolist() + ids.flatten().tolist()
++    assert sorted(reads) == sorted(set(all_ids))
+     assert embedding._next_read is None
+ 
+ 
+@@ -3279,3 +3343,79 @@
+     )
+     expected = loaded_weight[ngram_ids.cpu()].flatten(-2).to(device)
+     torch.testing.assert_close(output.float(), expected.float(), rtol=0, atol=0)
++
++
++def test_ple_request_spans_layout():
++    batch = SimpleNamespace(
++        num_reqs=4,
++        req_ids=["decode", "a", "b", "done"],
++        num_scheduled_tokens=[1, 3, 2, 1, 700],
++        is_prefilling_np=[False, True, True, True],
++        num_computed_prefill_tokens_np=[99, 12, 0, 1],
++        prefill_len_np=[99, 16, 20, 2],
++    )
++    current, future = Qwen4ExpModelState._request_spans(batch)
++    assert current == (("a", 12, 1, 3), ("b", 0, 4, 2), ("done", 1, 6, 1))
++    assert future == (("a", 15, 0, 1), ("b", 2, 1, 2))
++
++
++@pytest.mark.parametrize(
++    ("keys", "layout", "unmatched"),
++    [
++        ([3, 4, 1, 2], [("b", 20, 0, 2), ("a", 10, 2, 2)], []),
++        ([7, 3, 4, 7, 1, 2, 8], [("b", 20, 1, 2), ("a", 10, 4, 2)], [7, 7, 8]),
++        ([9, 2, 8], [("a", 11, 1, 1)], [9, 8]),
++        ([7, 3, 9, 1, 2], [("b", 20, 1, 2), ("a", 10, 3, 2)], [7, 3, 9]),
++        ([9, 3, 4, 0], [("new", 20, 1, 2)], [9, 3, 4, 0]),
++        ([9, 3, 4, 8], [("b", 20, 1, 99)], [9, 8]),
++        ([1, 3, 4, 1], [], [1, 3, 4, 1]),
++        ([5, 5, 6], [("b", 20, 0, 2)], [5, 5, 6]),
++    ],
++)
++def test_disk_offload_request_spans(monkeypatch, keys, layout, unmatched):
++    span = nvidia_ngram_embedding_module._RequestSpan
++    e = object.__new__(Qwen4ExpPLEDiskOffloadEmbedding)
++    e._overlap = True
++    e._fds = {"test": 1}
++    e._next_read = None
++    e.org_vocab_size = e._shard_size = 32
++    e._planes, e._next_rows, e._distinct_rows = {}, {}, {}
++    tables = {}
++    for name, width in (("weight", 8), ("weight_scale", 2)):
++        tables[name] = torch.arange(32 * width).to(torch.uint8).reshape(32, width)
++        e._planes[name] = (None, torch.full((8, 2, width), 255, dtype=torch.uint8))
++        e._next_rows[name] = torch.empty((16, width), dtype=torch.uint8)
++        e._distinct_rows[name] = torch.empty_like(e._next_rows[name])
++
++    def ids(values):
++        return torch.tensor([[k, k + 10] for k in values], dtype=torch.long)
++
++    reads = []
++
++    def read(name, shard, local, rows):
++        if name == "weight":
++            reads.extend(local.tolist())
++        rows.copy_(tables[name][local])
++
++    monkeypatch.setattr(e, "_read_rows", read)
++    e.set_request_spans((), (span("a", 10, 0, 2), span("b", 20, 2, 2)))
++    e._next_ids = ids([1, 2, 3, 4])
++    e.start_next_read(4)
++    e.set_request_spans(tuple(span(*v) for v in layout), ())
++    e._next_ids.zero_()
++    e._next_read.result()
++    original = e._distinct_ids
++    work = []
++
++    def count(x):
++        work.extend(x.tolist())
++        return original(x)
++
++    monkeypatch.setattr(e, "_distinct_ids", count)
++    e._gather_host_rows(ids(keys))
++    for name, (_, host) in e._planes.items():
++        assert torch.equal(host[: len(keys)], tables[name][ids(keys)])
++        assert (host[len(keys) :] == 255).all()
++    assert work == ids(unmatched).flatten().tolist()
++    assert sorted(reads) == sorted(set(ids([1, 2, 3, 4] + keys).flatten().tolist()))
++    assert e._next_read is None

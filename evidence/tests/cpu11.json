@@ -1,0 +1,116 @@
+[
+ {
+  "test": "test_disk_offload_rejects_shards_it_cannot_serve_from_files[dtype]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.589",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_offload_rejects_shards_it_cannot_serve_from_files[missing_shard]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.497",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_offload_rejects_shards_it_cannot_serve_from_files[copied]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.574",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_reuses_verified_rows_after_reordering[async]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.514",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_reuses_verified_rows_after_reordering[packed]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.543",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_read_failure_retries_live_ids",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.584",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_plans_only_known_prompt_tokens",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.521",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_exact_and_prefix[async]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.533",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_exact_and_prefix[packed]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.560",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_suffix[False]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.559",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_suffix[True]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.525",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_aborted_step",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.514",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_direct_io_read_and_recovery[False]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.595",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_direct_io_read_and_recovery[True]",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.509",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_direct_io_matches_buffered",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.539",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_direct_io_boundary",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.629",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_direct_io_unsupported_filesystem",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.583",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_prefetch_requires_disk_offload",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.496",
+  "result": "passed"
+ },
+ {
+  "test": "test_disk_offload_fails_closed_on_truncation_and_reload",
+  "classname": "tests.models.qwen4_exp.test_ple",
+  "seconds": "0.544",
+  "result": "passed"
+ }
+]

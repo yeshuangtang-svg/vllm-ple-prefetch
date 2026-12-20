@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="484" viewBox="0 0 1120 484" role="img" aria-labelledby="title desc"><title id="title">只移动重排工作，哪些输入能受益？</title><desc id="desc">同一补丁的 packed 对比 async  ·  单请求冷页  ·  圆点为配对省时中位数，横线为 95% 自助法区间</desc><g font-family="Inter,Arial,PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
+<rect x="0" y="0" width="1120" height="484" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1120" height="5" rx="0" fill="#00765f"/>
+<text x="32" y="50" font-size="30" fill="#142944" font-weight="700" text-anchor="start">只移动重排工作，哪些输入能受益？</text>
+<text x="32" y="84" font-size="20" fill="#465d78" font-weight="500" text-anchor="start">同一补丁的 packed 对比 async  ·  单请求冷页  ·  圆点为配对省时中位数，横线为 95% 自助法区间</text>
+<rect x="179" y="139" width="1" height="283" rx="0" fill="#dae4ef"/>
+<text x="179" y="125" font-size="17" fill="#465d78" font-weight="600" text-anchor="middle">-1%</text>
+<rect x="258" y="139" width="2" height="283" rx="0" fill="#91a7bf"/>
+<text x="258" y="125" font-size="17" fill="#465d78" font-weight="600" text-anchor="middle">0%</text>
+<rect x="337" y="139" width="1" height="283" rx="0" fill="#dae4ef"/>
+<text x="337" y="125" font-size="17" fill="#465d78" font-weight="600" text-anchor="middle">1%</text>
+<rect x="416" y="139" width="1" height="283" rx="0" fill="#dae4ef"/>
+<text x="416" y="125" font-size="17" fill="#465d78" font-weight="600" text-anchor="middle">2%</text>
+<rect x="495" y="139" width="1" height="283" rx="0" fill="#dae4ef"/>
+<text x="495" y="125" font-size="17" fill="#465d78" font-weight="600" text-anchor="middle">3%</text>
+<rect x="574" y="139" width="1" height="283" rx="0" fill="#dae4ef"/>
+<text x="574" y="125" font-size="17" fill="#465d78" font-weight="600" text-anchor="middle">4%</text>
+<rect x="653" y="139" width="1" height="283" rx="0" fill="#dae4ef"/>
+<text x="653" y="125" font-size="17" fill="#465d78" font-weight="600" text-anchor="middle">5%</text>
+<rect x="732" y="139" width="1" height="283" rx="0" fill="#dae4ef"/>
+<text x="732" y="125" font-size="17" fill="#465d78" font-weight="600" text-anchor="middle">6%</text>
+<rect x="811" y="139" width="1" height="283" rx="0" fill="#dae4ef"/>
+<text x="811" y="125" font-size="17" fill="#465d78" font-weight="600" text-anchor="middle">7%</text>
+<text x="34" y="125" font-size="18" fill="#465d78" font-weight="600" text-anchor="start">输入</text>
+<text x="950" y="125" font-size="18" fill="#465d78" font-weight="600" text-anchor="end">省时</text>
+<text x="1084" y="125" font-size="18" fill="#465d78" font-weight="600" text-anchor="end">更快组数</text>
+<text x="34" y="166" font-size="21" fill="#142944" font-weight="700" text-anchor="start">2K</text>
+<rect x="148.96" y="157" width="240.74" height="4" rx="2" fill="#a14a11"/>
+<rect x="147.96" y="151" width="2" height="16" rx="0" fill="#a14a11"/>
+<rect x="388.7" y="151" width="2" height="16" rx="0" fill="#a14a11"/>
+<circle cx="237.98" cy="159" r="8" fill="#a14a11"/>
+<text x="950" y="166" font-size="21" fill="#a14a11" font-weight="700" text-anchor="end">-0.25%</text>
+<text x="1084" y="166" font-size="21" fill="#142944" font-weight="600" text-anchor="end">8/18</text>
+<text x="34" y="214" font-size="21" fill="#142944" font-weight="700" text-anchor="start">8K</text>
+<rect x="208.89" y="205" width="112.42" height="4" rx="2" fill="#a14a11"/>
+<rect x="207.89" y="199" width="2" height="16" rx="0" fill="#a14a11"/>
+<rect x="320.31" y="199" width="2" height="16" rx="0" fill="#a14a11"/>
+<circle cx="255.67" cy="207" r="8" fill="#a14a11"/>
+<text x="950" y="214" font-size="21" fill="#a14a11" font-weight="700" text-anchor="end">-0.03%</text>
+<text x="1084" y="214" font-size="21" fill="#142944" font-weight="600" text-anchor="end">9/18</text>
+<text x="34" y="262" font-size="21" fill="#142944" font-weight="700" text-anchor="start">16K</text>
+<rect x="398.32" y="253" width="52.33" height="4" rx="2" fill="#00765f"/>
+<rect x="397.32" y="247" width="2" height="16" rx="0" fill="#00765f"/>
+<rect x="449.65" y="247" width="2" height="16" rx="0" fill="#00765f"/>
+<circle cx="424.86" cy="255" r="8" fill="#00765f"/>
+<text x="950" y="262" font-size="21" fill="#00765f" font-weight="700" text-anchor="end">+2.11%</text>
+<text x="1084" y="262" font-size="21" fill="#142944" font-weight="600" text-anchor="end">18/18</text>
+<text x="34" y="310" font-size="21" fill="#142944" font-weight="700" text-anchor="start">32K</text>
+<rect x="570.96" y="301" width="60.15" height="4" rx="2" fill="#00765f"/>
+<rect x="569.96" y="295" width="2" height="16" rx="0" fill="#00765f"/>
+<rect x="630.11" y="295" width="2" height="16" rx="0" fill="#00765f"/>
+<circle cx="615.72" cy="303" r="8" fill="#00765f"/>
+<text x="950" y="310" font-size="21" fill="#00765f" font-weight="700" text-anchor="end">+4.53%</text>
+<text x="1084" y="310" font-size="21" fill="#142944" font-weight="600" text-anchor="end">18/18</text>
+<text x="34" y="358" font-size="21" fill="#142944" font-weight="700" text-anchor="start">64K</text>
+<rect x="662.69" y="349" width="78.52" height="4" rx="2" fill="#00765f"/>
+<rect x="661.69" y="343" width="2" height="16" rx="0" fill="#00765f"/>
+<rect x="740.21" y="343" width="2" height="16" rx="0" fill="#00765f"/>
+<circle cx="688.17" cy="351" r="8" fill="#00765f"/>
+<text x="950" y="358" font-size="21" fill="#00765f" font-weight="700" text-anchor="end">+5.45%</text>
+<text x="1084" y="358" font-size="21" fill="#142944" font-weight="600" text-anchor="end">18/18</text>
+<text x="34" y="406" font-size="21" fill="#142944" font-weight="700" text-anchor="start">128K</text>
+<rect x="706.73" y="397" width="65.22" height="4" rx="2" fill="#00765f"/>
+<rect x="705.73" y="391" width="2" height="16" rx="0" fill="#00765f"/>
+<rect x="770.95" y="391" width="2" height="16" rx="0" fill="#00765f"/>
+<circle cx="720.65" cy="399" r="8" fill="#00765f"/>
+<text x="950" y="406" font-size="21" fill="#00765f" font-weight="700" text-anchor="end">+5.86%</text>
+<text x="1084" y="406" font-size="21" fill="#142944" font-weight="600" text-anchor="end">18/18</text>
+<rect x="34" y="432" width="1052" height="1" rx="0" fill="#dae4ef"/>
+<text x="34" y="464" font-size="19" fill="#465d78" font-weight="500" text-anchor="start">正值代表后台重排更快。2K、8K 的区间都跨过零，这两组未观察到稳定收益。</text>
+</g></svg>

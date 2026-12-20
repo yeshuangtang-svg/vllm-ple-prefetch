@@ -1,0 +1,50 @@
+[
+  {
+    "tag": "long00",
+    "batch": 1,
+    "length": 8192,
+    "arrival": "burst",
+    "equal": true,
+    "new": 8,
+    "source": "random",
+    "seed": 34321,
+    "pairs": 30,
+    "sha256": "a2edf9dddcf34dedebc746dbdd1224996d638834e461059cd2a2c063ed87bb69"
+  },
+  {
+    "tag": "long01",
+    "batch": 1,
+    "length": 32768,
+    "arrival": "burst",
+    "equal": true,
+    "new": 8,
+    "source": "random",
+    "seed": 34322,
+    "pairs": 30,
+    "sha256": "d440768f5fecf12e213e2275f2e33eceaa3be1246df792af003eceee2e8678dd"
+  },
+  {
+    "tag": "long02",
+    "batch": 1,
+    "length": 131072,
+    "arrival": "burst",
+    "equal": true,
+    "new": 8,
+    "source": "random",
+    "seed": 34323,
+    "pairs": 30,
+    "sha256": "f17f0b6abfbe4328bdb4cc34642f7b725b8682043800801861630fed626af66d"
+  },
+  {
+    "tag": "long04",
+    "batch": 4,
+    "length": 32768,
+    "arrival": "burst",
+    "equal": true,
+    "new": 8,
+    "source": "random",
+    "seed": 34325,
+    "pairs": 30,
+    "sha256": "40fbbb28aaf2ea163661634f7a478970d7f5ff75414f9c6b3ebfc633457728af"
+  }
+]

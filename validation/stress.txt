@@ -1,0 +1,2 @@
+warm, full, after (fd,threads): (4, 2) (4, 17) (4, 17)
+PASS: 60 verified gathers, 20 intentional EOF errors, 4 callers

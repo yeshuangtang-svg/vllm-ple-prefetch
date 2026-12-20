@@ -1,0 +1,78 @@
+START ci_candidate_full 2026-12-18T22:52:27+08:00
+END ci_candidate_full rc=1 2026-12-18T22:58:41+08:00
+START ci_base_full 2026-12-18T22:58:41+08:00
+END ci_base_full rc=1 2026-12-18T23:05:24+08:00
+START base_stable 2026-12-18T23:05:24+08:00
+END base_stable rc=0 2026-12-18T23:08:06+08:00
+START p28_stable 2026-12-18T23:08:06+08:00
+END p28_stable rc=0 2026-12-18T23:10:26+08:00
+START fault_stable 2026-12-18T23:10:26+08:00
+END fault_stable rc=0 2026-12-18T23:11:50+08:00
+START fault128_stable 2026-12-18T23:11:50+08:00
+END fault128_stable rc=0 2026-12-18T23:13:23+08:00
+START base_native 2026-12-18T23:13:23+08:00
+END base_native rc=0 2026-12-18T23:16:04+08:00
+START p28_native 2026-12-18T23:16:04+08:00
+END p28_native rc=0 2026-12-18T23:18:23+08:00
+CHECK compare rc=1 2026-12-18T23:18:28+08:00
+CHECK forced rc=1 2026-12-18T23:18:28+08:00
+START ci_candidate_engram 2026-12-18T23:18:28+08:00
+END ci_candidate_engram rc=0 2026-12-18T23:20:15+08:00
+START ci_base_engram 2026-12-18T23:20:15+08:00
+END ci_base_engram rc=0 2026-12-18T23:21:57+08:00
+START ci_base_aux 2026-12-18T23:21:57+08:00
+END ci_base_aux rc=1 2026-12-18T23:24:59+08:00
+START ci_candidate_aux 2026-12-18T23:24:59+08:00
+END ci_candidate_aux rc=1 2026-12-18T23:28:06+08:00
+START ci_base_full_repeat 2026-12-18T23:28:06+08:00
+END ci_base_full_repeat rc=1 2026-12-18T23:34:33+08:00
+START ci_candidate_full_repeat 2026-12-18T23:34:33+08:00
+END ci_candidate_full_repeat rc=1 2026-12-18T23:41:19+08:00
+START ci_base_aux_repeat 2026-12-18T23:41:19+08:00
+END ci_base_aux_repeat rc=1 2026-12-18T23:44:30+08:00
+START ci_candidate_aux_repeat 2026-12-18T23:44:30+08:00
+END ci_candidate_aux_repeat rc=1 2026-12-18T23:47:41+08:00
+CHECK classify rc=0 2026-12-18T23:47:41+08:00
+START serve_r1_short_A 2026-12-18T23:47:41+08:00
+END serve_r1_short_A rc=0 2026-12-18T23:52:05+08:00
+START serve_r1_long_A 2026-12-18T23:52:05+08:00
+END serve_r1_long_A rc=0 2026-12-19T00:02:03+08:00
+START serve_r1_short_Bdirect 2026-12-19T00:02:03+08:00
+END serve_r1_short_Bdirect rc=0 2026-12-19T00:04:39+08:00
+START serve_r1_long_Bdirect 2026-12-19T00:04:39+08:00
+END serve_r1_long_Bdirect rc=0 2026-12-19T00:08:52+08:00
+START serve_r1_short_C 2026-12-19T00:08:52+08:00
+END serve_r1_short_C rc=0 2026-12-19T00:11:45+08:00
+START serve_r1_long_C 2026-12-19T00:11:45+08:00
+END serve_r1_long_C rc=0 2026-12-19T00:15:49+08:00
+START serve_r1_short_P 2026-12-19T00:15:49+08:00
+END serve_r1_short_P rc=0 2026-12-19T00:18:33+08:00
+START serve_r1_long_P 2026-12-19T00:18:33+08:00
+END serve_r1_long_P rc=0 2026-12-19T00:22:28+08:00
+START serve_r1_short_F 2026-12-19T00:22:28+08:00
+END serve_r1_short_F rc=0 2026-12-19T00:26:55+08:00
+START serve_r1_long_F 2026-12-19T00:26:55+08:00
+END serve_r1_long_F rc=0 2026-12-19T00:35:56+08:00
+START serve_r2_short_F 2026-12-19T00:35:56+08:00
+END serve_r2_short_F rc=0 2026-12-19T00:40:18+08:00
+START serve_r2_long_F 2026-12-19T00:40:18+08:00
+END serve_r2_long_F rc=0 2026-12-19T00:50:11+08:00
+START serve_r2_short_P 2026-12-19T00:50:11+08:00
+END serve_r2_short_P rc=0 2026-12-19T00:53:32+08:00
+START serve_r2_long_P 2026-12-19T00:53:32+08:00
+END serve_r2_long_P rc=0 2026-12-19T00:57:32+08:00
+START serve_r2_short_C 2026-12-19T00:57:32+08:00
+END serve_r2_short_C rc=0 2026-12-19T01:00:03+08:00
+START serve_r2_long_C 2026-12-19T01:00:03+08:00
+END serve_r2_long_C rc=0 2026-12-19T01:04:20+08:00
+START serve_r2_short_Bdirect 2026-12-19T01:04:20+08:00
+END serve_r2_short_Bdirect rc=0 2026-12-19T01:06:51+08:00
+START serve_r2_long_Bdirect 2026-12-19T01:06:51+08:00
+END serve_r2_long_Bdirect rc=0 2026-12-19T01:11:13+08:00
+START serve_r2_short_A 2026-12-19T01:11:13+08:00
+END serve_r2_short_A rc=0 2026-12-19T01:15:32+08:00
+START serve_r2_long_A 2026-12-19T01:15:32+08:00
+END serve_r2_long_A rc=0 2026-12-19T01:26:14+08:00
+CHECK audit rc=0 2026-12-19T01:26:14+08:00
+CHECK perf rc=0 2026-12-19T01:26:17+08:00
+CHECK cleanup rc=0 2026-12-19T01:26:17+08:00
