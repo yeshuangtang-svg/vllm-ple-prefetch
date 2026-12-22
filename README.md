@@ -1,40 +1,40 @@
-# vLLM PLE 预取与后台重排
+# Prefetching and packing disk-backed PLE rows in vLLM
 
-[**vLLM Draft PR #75914**](https://github.com/vllm-project/vllm/pull/75914) · [查看 9 个文件的改动](https://github.com/vllm-project/vllm/pull/75914/files) · [完整实验表](EXPERIMENTS.md) · [复现指南](acceptance/README.md) · [历史实验](history/README.md)
+[**vLLM PR #75914**](https://github.com/vllm-project/vllm/pull/75914) · [Code changes](https://github.com/vllm-project/vllm/pull/75914/files) · [All results](EXPERIMENTS.md) · [Reproduction guide](acceptance/README.md) · [Earlier experiments](history/README.md) · [CUDA Graph follow-up](live-rows/README.md)
 
-Qwen4-35B-A3B 的 BF16 PLE 权重表约占 **38.15 GiB**。把表放到 SSD 上可以节省显存，但处理长提示时，CPU 每一块都要读出权重，再按模型需要的顺序排列。**我们让 CPU 在 GPU 计算当前块时，提前读好下一块的权重并排好顺序。**
+Qwen4-35B-A3B has a **38.15 GiB** BF16 PLE embedding table. Storing it on SSD saves GPU memory, but the CPU must read the rows for each prompt chunk and put them in the order the model expects. **While the GPU processes one chunk, a CPU worker reads and packs the rows for the next.**
 
-在双 A800、BF16、TP=2、本地 NVMe 的 128K 冷页单请求测试中，首 token 延迟（TTFT）从官方 main 的 **13.39 秒**、原版 #66941 的 **7.24 秒**降到 **5.70 秒**。固定读取后端和预取策略，单独把重排移到后台，配对省时 **5.86%**。短提示和混合并发需要单独评估。
+For a single 128K prompt with cold file pages, median time to first token (TTFT) fell from **13.39 s** on upstream main and **7.24 s** on the original #66941 to **5.70 s** with this patch. Moving packing to the background alone saved **5.86%** with the reader and prefetch policy held fixed. We measured this on two A800 GPUs with BF16, TP=2 and local NVMe. Short prompts and mixed batches behaved differently.
 
-## 为什么读完 SSD 还要重排？
+## Why pack rows after reading them?
 
-假设模型按 token 和 head 的顺序需要第 `[7, 3, 7, 9]` 行。第 7 行用到两次，磁盘只需读三行。为了让 GPU 拿到正确输入，CPU 仍要恢复原始顺序并补上重复行。
+Suppose the model requests rows `[7, 3, 7, 9]` in token and head order. The reader only needs three distinct rows. The CPU must restore the order and include row 7 twice before copying the weights to the GPU.
 
 ```text
-模型请求的行号     7    3    7    9
-SSD 去重读取      W3   W7   W9
-交给 GPU 的权重   W7   W3   W7   W9
+Requested row IDs        7    3    7    9
+Unique rows from SSD    W3   W7   W9
+Rows sent to the GPU    W7   W3   W7   W9
 ```
 
-![三种实现的工作分配。官方 main 在推理线程读取和重排，原版 #66941 在后台读取，本补丁还在后台重排。](figures/workflow.svg)
+![Upstream main reads and packs on the inference thread. PR #66941 moves reads to a worker. The packed mode moves both operations to the worker.](figures/workflow.svg)
 
-[官方 main](https://github.com/vllm-project/vllm/blob/0de17f47d85b047f4180db3d5ef06b12ae884fb5/vllm/models/qwen4_exp/nvidia/ngram_embedding.py) 按需缓冲读取。[#66464](https://github.com/vllm-project/vllm/pull/66464) 提出批量直读，[#66941](https://github.com/vllm-project/vllm/pull/66941) 用 io_uring 在后台预取。**看图中的绿色方框**，#66941 的 CPU 推理线程仍需重排。本补丁用 Linux AIO 直读，开启 `packed` 后，CPU 后台线程也承担重排。Linux AIO 和 io_uring 都是 Linux 的异步读取接口。
+[Upstream main](https://github.com/vllm-project/vllm/blob/0de17f47d85b047f4180db3d5ef06b12ae884fb5/vllm/models/qwen4_exp/nvidia/ngram_embedding.py) uses buffered reads on demand. [#66464](https://github.com/vllm-project/vllm/pull/66464) proposed batched direct reads. [#66941](https://github.com/vllm-project/vllm/pull/66941) prefetches with io_uring and leaves packing to the inference thread. The green boxes show where packing happens. This patch uses Linux AIO for direct reads and lets the worker pack rows in `packed` mode. Linux AIO and io_uring are two asynchronous I/O interfaces on Linux.
 
-### 如果下一轮调度变了呢？
+### What if the scheduler changes the next batch?
 
-1. **只预取已知输入。** Prefill 的提示 token 已知。CPU 根据调度进度确定下一块的位置，GPU 沿用模型的哈希计算得到权重行号。纯 Decode 和带草稿 token 的步骤跳过预测。
-2. **核对实际行号再复用。** 完全命中就按权重平面连续复制。部分命中时，先复制核验过的前缀或后缀，其余按行号匹配，补读缺行。
-3. **失效时避免阻塞。** 若旧任务还未完成且与当前请求无关，推理线程不等它，改走缓冲读取。直读出错时按权重平面重试，实际权重行被截断仍会报错。
+1. **Predict only known input.** The CPU uses scheduler progress to locate the next prompt chunk. The GPU computes row IDs with the model's existing hash. Pure decode steps and steps with draft tokens skip prediction.
+2. **Verify actual row IDs before reuse.** A full match takes one contiguous copy per weight plane. On a partial match, copy the verified prefix or suffix, match the remaining rows by ID and read missing rows.
+3. **Avoid waiting for stale work.** If an unrelated prediction is still in flight, the inference thread uses buffered reads. Direct I/O failures trigger a retry per plane. A truncated weight row still raises an error.
 
-[预取与匹配逻辑](https://github.com/yeshuangtang-svg/vllm/blob/d2bdd1e08c138ca69938d6040d21c26886e85ea8/vllm/models/qwen4_exp/nvidia/ple_prefetch.py) · [模型接入](https://github.com/yeshuangtang-svg/vllm/blob/d2bdd1e08c138ca69938d6040d21c26886e85ea8/vllm/models/qwen4_exp/nvidia/ngram_embedding.py) · [Linux AIO 读取器](https://github.com/yeshuangtang-svg/vllm/blob/d2bdd1e08c138ca69938d6040d21c26886e85ea8/csrc/ple_aio.cpp) · [相关 RFC #66467](https://github.com/vllm-project/vllm/issues/66467)
+[Prefetch and matching](https://github.com/yeshuangtang-svg/vllm/blob/d2bdd1e08c138ca69938d6040d21c26886e85ea8/vllm/models/qwen4_exp/nvidia/ple_prefetch.py) · [Model integration](https://github.com/yeshuangtang-svg/vllm/blob/d2bdd1e08c138ca69938d6040d21c26886e85ea8/vllm/models/qwen4_exp/nvidia/ngram_embedding.py) · [Linux AIO reader](https://github.com/yeshuangtang-svg/vllm/blob/d2bdd1e08c138ca69938d6040d21c26886e85ea8/csrc/ple_aio.cpp) · [RFC #66467](https://github.com/vllm-project/vllm/issues/66467)
 
-## 整套方案比两个参考实现快多少？
+## How much time does the full patch save?
 
-![128K 冷页首 token 延迟。官方 main 13.39 秒，原版 #66941 7.24 秒，本补丁仅预取 6.05 秒，预取加后台重排 5.70 秒。](figures/latency.svg)
+![Median cold 128K TTFT was 13.39 s on main, 7.24 s on #66941, 6.05 s with prefetch alone and 5.70 s with background packing.](figures/latency.svg)
 
-每组都开启 **vLLM 异步请求调度**。下表对比实测时的官方 main（`0de17f47`）、完整原版 #66941（`781b1a78`，启用 io_uring 和重叠读取）及本补丁的 `packed` 模式。单位为毫秒，越低越好。
+All configurations used **asynchronous request scheduling**. We compared upstream main (`0de17f47`), the full original #66941 (`781b1a78`, io_uring and overlapped reads enabled) and this patch in `packed` mode. Lower TTFT is better.
 
-| 输入 | 官方 main (ms) | #66941 原版 (ms) | 本补丁 `packed` (ms) | 相对 main 省时 | 相对 #66941 省时 |
+| Prompt | Main (ms) | Original #66941 (ms) | This patch, `packed` (ms) | Saved vs. main | Saved vs. #66941 |
 |---|---:|---:|---:|---:|---:|
 | 2K | 247.6 | 181.4 | 177.4 | 28.45% | 1.27% |
 | 8K | 869.7 | 628.2 | 613.9 | 29.75% | 2.26% |
@@ -43,22 +43,22 @@ SSD 去重读取      W3   W7   W9
 | 64K | 6806.8 | 3644.9 | 2925.0 | 57.05% | 19.82% |
 | 128K | 13387.5 | 7237.6 | 5702.3 | 57.43% | 21.39% |
 
-32K、64K、128K 下，分别与两个参考实现配对，**每个长度、每个对照均为 18/18 组更快**。128K 对 #66941 的配对省时为 21.39%，95% 自助法区间为 20.59%～22.03%。
+At 32K, 64K and 128K, `packed` was faster in **18/18 pairs at each length against each baseline**. At 128K it saved 21.39% against #66941 (95% bootstrap interval 20.59%–22.03%).
 
-> 表中延迟是 18 次测量的中位数。省时先在每对中计算 `100% × (1 − packed 耗时 / 对照耗时)`，再取中位数。直接用表中两列相除可能得到不同结果。
+> Each latency is the median of 18 measurements. We compute `100% × (1 − packed TTFT / reference TTFT)` for each pair and report the median. Dividing the two displayed medians can give a different result.
 
-## 后台重排本身贡献了多少？
+## How much does background packing contribute?
 
-在同一构建内，`async` 和 `packed` 都用 Linux AIO 直读并提前预取一块，**唯一改动是由哪个 CPU 线程重排**。这里的 `async` 是 PLE 配置名，和 vLLM 的异步请求调度是两个开关。
+In the same build, `async` and `packed` both prefetch one chunk ahead with Linux AIO direct reads. **Only the CPU thread that packs the rows changes.** The PLE option `async` is independent of vLLM's asynchronous request scheduler.
 
-![只切换后台重排，2K 和 8K 的区间跨零。16K、32K、64K、128K 分别省时 2.11%、4.53%、5.45%、5.86%。](figures/packing.svg)
+![Intervals cross zero at 2K and 8K. Background packing saves 2.11%, 4.53%, 5.45% and 5.86% at 16K, 32K, 64K and 128K.](figures/packing.svg)
 
-128K 从 **6050.9 ms 降到 5702.3 ms**，配对省时 5.86%（95% 区间 5.68%～6.51%）。这部分已包含在整体收益中，不能与相对 #66941 的 21.39% 相加。
+At 128K, TTFT fell from **6050.9 ms to 5702.3 ms**. The paired saving was 5.86% (95% interval 5.68%–6.51%). The 21.39% saving against #66941 already includes this effect.
 
 <details>
-<summary>展开查看仅预取与后台重排的逐长度结果</summary>
+<summary>Show the comparison with prefetch alone at each prompt length</summary>
 
-| 输入 | 本补丁仅预取 (ms) | 本补丁预取加重排 (ms) | 相对仅预取省时 | 胜出 |
+| Prompt | Prefetch only (ms) | Prefetch and background packing (ms) | Saved vs. prefetch only | Faster pairs |
 |---|---:|---:|---:|---:|
 | 2K | 179.8 | 177.4 | -0.25% | 8/18 |
 | 8K | 613.3 | 613.9 | -0.03% | 9/18 |
@@ -67,45 +67,64 @@ SSD 去重读取      W3   W7   W9
 | 64K | 3090.6 | 2925.0 | 5.45% | 18/18 |
 | 128K | 6050.9 | 5702.3 | 5.86% | 18/18 |
 
-此前另做过一次[基于 #66941 的实验移植](validation/README.md)，只加入整块命中重排，仍用其 io_uring 读取器。128K 省时 23.63%（10/10）。这组使用不同实现和实验轮次，未计入上方主表。
+An earlier [experimental port to #66941](validation/README.md) kept its io_uring reader and added packing for full hits only. It saved 23.63% at 128K (10/10 faster pairs). We report that implementation and run separately.
 
 </details>
 
-## 哪些场景要谨慎？
+## Follow-up experiment on skipping padded PLE rows
 
-| 场景 | 观察与建议 |
+A CUDA Graph can run a 4,097-token prompt in an 8,192-position buffer. The unused tail can contain row IDs from a previous request. We adapted the live-row idea from [Trosfy’s #54129](https://github.com/vllm-project/vllm/pull/54129) to vLLM’s disk-backed PLE path. The CPU gathers and copies only the scheduled positions. The GPU clears the tail without changing the graph shape.
+
+**P28 prepares the next chunk. This separate experiment reduces work in the current chunk.** It is outside [PR #75914](https://github.com/vllm-project/vllm/pull/75914).
+
+| Prompt or workload | P28 TTFT | P28 + live rows | Paired savings | Faster pairs |
+|---|---:|---:|---:|---:|
+| 4,096 tokens, exact fit | 257.7 ms | 257.3 ms | −0.18% | 5/12 |
+| 4,097 tokens, padded to 8,192 | 400.4 ms | 331.1 ms | **16.87%** | 12/12 |
+| 8,192 tokens, exact fit | 467.8 ms | 468.4 ms | −0.17% | 6/12 |
+| Edit bursts, two requests at a time | 458.5 ms | 289.3 ms | **36.93%** | 12/12 |
+
+Across 14 workloads on a separate revision, adding live-row staging to P28 saved **2.26%** (145/168 faster pairs). Restricting the comparison to groups where all four runs passed interference checks gave **1.67%** (131/154). These percentages apply to this workload mix only.
+
+[Four-way comparison, patches and tests](live-rows/README.md) · [Per-group measurements](live-rows/results/pairs.csv) · [Recompute the results](live-rows/verify.py)
+
+## When should you be cautious?
+
+| Workload or constraint | Observations |
 |---|---|
-| 单块提示 | 每轮预算 8192 token，2K 和 8K 都没有下一块可以准备。重排未显示稳定收益。 |
-| 8 个混合长度请求并发 | 冷页下，`packed` 比 `async` 的TTFT 按配对变化率的中位数计算增加 2.88%，只赢 7/18 组。P95 从 1393.4 ms 升至 1453.7 ms，配对省时区间跨零。上线前应按实际并发复测。 |
-| 重复读取同一 128K 提示 | 立即重放时，官方 main 的进程读量约 0 MiB，原版 #66941 约 17,415 MiB，本补丁约 17,427 MiB。直读仍访问 SSD，需考虑存储压力。 |
-| 主机内存有限 | 8192 token 的 BF16 块每个 rank 额外复制约 32 MiB，另需去重行和索引缓冲。调度变化也可能浪费预取工作。 |
+| Single-chunk prompts | With an 8192-token step budget, 2K and 8K prompts have no next chunk to prepare. Packing showed no consistent benefit. |
+| Eight concurrent requests of mixed lengths | With cold pages, `packed` increased median paired TTFT by 2.88% against `async` and won 7/18 pairs. P95 rose from 1393.4 ms to 1453.7 ms. The interval for paired savings crossed zero. Retest at your production concurrency. |
+| Repeating the same 128K prompt | On immediate replay, process reads were about 0 MiB on main, 17,415 MiB on #66941 and 17,427 MiB with this patch. Direct reads still consume SSD bandwidth. |
+| Limited host memory | Packing an 8192-token BF16 chunk adds about 32 MiB of copies per rank, plus buffers for unique rows and indices. Schedule changes can waste prefetched work. |
 
-### 正确性边界
+### Correctness and limitations
 
-- **原生 HTTP Serving 有输出差异。** 128K 冷页首 token 与两个参考实现均为 18/18 一致，完整 8 token 分别为 18/18 和 16/18。16K 首 token 对两者均仅 9/18。未修改的 main 重复运行也有波动，现有数据无法确定唯一原因。
-- **固定 QSA 选择顺序的诊断实验**中，`packed` 对 main 的 11/11 续写与 268 组权重行、logits 摘要一致。18 篇真实文本、76,782 个预测位置的 PPL 均为 **2.086331**。补丁未修改 QSA，不能据此推断原生路径逐位等价。
-- **回归测试**中，实测版通过 167 项 PLE 测试，官方 main 通过 147 项。两边均跳过 1 项，另有相同的 2 项 RDMA 测试因 A800 不满足 SM89+ 要求失败。文件系统测试 83/83 通过。[原始日志与受控实验](validation/README.md)
+- **Native HTTP serving showed output variation.** At 128K with cold pages, the first token matched both baselines in 18/18 runs. All eight tokens matched main in 18/18 and #66941 in 16/18. At 16K the first token matched each baseline in 9/18. Repeated runs on unmodified main also varied. These data do not isolate a single cause.
+- **With QSA selection order fixed for diagnostics**, `packed` matched main on 11/11 continuations and 268 sets of row and logit digests. Both had perplexity **2.086331** over 76,782 prediction targets in 18 documents. The patch leaves QSA unchanged. This check cannot establish bitwise equivalence under native serving.
+- **Regression tests.** The measured build passed 167 PLE tests and main passed 147. Each skipped one and failed the same two RDMA tests that require SM89+ on an A800. All 83 filesystem tests passed. [Test logs and controlled comparisons](validation/README.md)
 
-## 如何复现？
+## Reproduce the results
 
-**先选版本。** [上游 PR 提交 `d2bdd1e`](https://github.com/vllm-project/vllm/commit/d2bdd1e08c138ca69938d6040d21c26886e85ea8) 基于 `4ad0b86`，通过了 20 项 pre-commit 检查。表中数据来自此前在 `0de17f47` 上应用 [实测补丁](p28-main.patch) 的构建（源码树 `076f2ed5`）。尚未在更新后的基线上重跑 GPU 性能测试。
+**Choose the revision first.** [Upstream PR commit `d2bdd1e`](https://github.com/vllm-project/vllm/commit/d2bdd1e08c138ca69938d6040d21c26886e85ea8) is based on `4ad0b86` and passed 20 pre-commit checks. The tables use the earlier build of `0de17f47` plus the [measured patch](p28-main.patch) (source tree `076f2ed5`). GPU benchmarks have not been repeated on the rebased revision.
 
-按所选源码完整构建 vLLM，设置 `MODEL` 为本地 checkpoint 路径。下面是启用示例，完整验收参数见[服务启动脚本](acceptance/serve.py)。
+Build vLLM from the selected source and set `MODEL` to the local checkpoint path. The command below enables background packing. See the [server launcher](acceptance/serve.py) for all benchmark flags.
 
 ```bash
 vllm serve "$MODEL" --tensor-parallel-size 2 \
   --engram-config '{"disk_offload":true,"disk_direct_io":true,"disk_prefetch":"packed"}'
 ```
 
-直读和预取默认都关闭。只测试预取时把 `packed` 换为 `async`，使用原生路径时仅保留 `{"disk_offload":true}`。
+Direct I/O and prefetching are disabled by default. Replace `packed` with `async` to prefetch only. For the stock disk path, use just `{"disk_offload":true}`.
 
-**实验口径。** 同一对 A800 80 GB，关闭前缀缓存，原生 QSA，流式贪心输出 8 个 token。每次运行一个服务，轮换启动顺序 3 轮，每种输入每轮预热 2 次、测量 6 次。共 1,296 个正式批次、2,880 个请求、零抢占。冷页指已确认实验文件页不在主机页缓存中，SSD 控制器缓存未受控。结果描述固定输入的延迟，不能直接外推到生产吞吐。
+**Protocol.** We used the same two A800 80 GB GPUs, disabled prefix caching, kept native QSA and streamed eight greedy tokens. One server ran at a time. Across three rotations of startup order, each workload had two warmups and six measurements per rotation. The 1,296 measured batches comprised 2,880 requests with zero preemptions. We verified that the backing file pages were absent from the host page cache. SSD controller caches were uncontrolled. These measurements describe fixed-input latency. Production throughput requires separate testing.
 
-无需 GPU 即可在本仓库根目录复核归档数据和生成图表。
+From the repository root, verify the archived results and regenerate the figures without a GPU.
 
 ```bash
 python -B verify.py
 python -B figures/draw.py
 ```
 
-[验收流程](acceptance/README.md) · [逐对计时](acceptance/results/pairs.csv) · [统计与置信区间](acceptance/results/summary.csv) · [P95 与资源占用](acceptance/results/metrics.csv) · [完整对照与历史结果](EXPERIMENTS.md) · [代码审阅导读](REVIEW.zh-CN.md)
+[Benchmark protocol](acceptance/README.md) · [Paired timings](acceptance/results/pairs.csv) · [Statistics and intervals](acceptance/results/summary.csv) · [P95 and resource use](acceptance/results/metrics.csv) · [Full results](EXPERIMENTS.md) · [Code review guide](REVIEW.md) · [PR text](PR_BODY.md)
+
+[Original Chinese documentation at publication](https://github.com/yeshuangtang-svg/vllm-ple-prefetch/tree/439ae6979e3053d6dbd54b956fe6b1d1d2eda3c2)

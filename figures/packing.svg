@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="484" viewBox="0 0 1120 484" role="img" aria-labelledby="title desc"><title id="title">只移动重排工作，哪些输入能受益？</title><desc id="desc">同一补丁的 packed 对比 async  ·  单请求冷页  ·  圆点为配对省时中位数，横线为 95% 自助法区间</desc><g font-family="Inter,Arial,PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="484" viewBox="0 0 1120 484" role="img" aria-labelledby="title desc"><title id="title">Which prompts benefit from background packing?</title><desc id="desc">Packed vs. async, one cold request. Dots show median paired savings. Bars show 95% bootstrap intervals.</desc><g font-family="Arial,Helvetica,sans-serif">
 <rect x="0" y="0" width="1120" height="484" rx="0" fill="#ffffff"/>
 <rect x="0" y="0" width="1120" height="5" rx="0" fill="#00765f"/>
-<text x="32" y="50" font-size="30" fill="#142944" font-weight="700" text-anchor="start">只移动重排工作，哪些输入能受益？</text>
-<text x="32" y="84" font-size="20" fill="#465d78" font-weight="500" text-anchor="start">同一补丁的 packed 对比 async  ·  单请求冷页  ·  圆点为配对省时中位数，横线为 95% 自助法区间</text>
+<text x="32" y="50" font-size="30" fill="#142944" font-weight="700" text-anchor="start">Which prompts benefit from background packing?</text>
+<text x="32" y="84" font-size="18" fill="#465d78" font-weight="500" text-anchor="start">Packed vs. async, one cold request. Dots show median paired savings. Bars show 95% bootstrap intervals.</text>
 <rect x="179" y="139" width="1" height="283" rx="0" fill="#dae4ef"/>
 <text x="179" y="125" font-size="17" fill="#465d78" font-weight="600" text-anchor="middle">-1%</text>
 <rect x="258" y="139" width="2" height="283" rx="0" fill="#91a7bf"/>
@@ -21,9 +21,9 @@
 <text x="732" y="125" font-size="17" fill="#465d78" font-weight="600" text-anchor="middle">6%</text>
 <rect x="811" y="139" width="1" height="283" rx="0" fill="#dae4ef"/>
 <text x="811" y="125" font-size="17" fill="#465d78" font-weight="600" text-anchor="middle">7%</text>
-<text x="34" y="125" font-size="18" fill="#465d78" font-weight="600" text-anchor="start">输入</text>
-<text x="950" y="125" font-size="18" fill="#465d78" font-weight="600" text-anchor="end">省时</text>
-<text x="1084" y="125" font-size="18" fill="#465d78" font-weight="600" text-anchor="end">更快组数</text>
+<text x="34" y="125" font-size="18" fill="#465d78" font-weight="600" text-anchor="start">Prompt</text>
+<text x="950" y="125" font-size="18" fill="#465d78" font-weight="600" text-anchor="end">Saved</text>
+<text x="1084" y="125" font-size="18" fill="#465d78" font-weight="600" text-anchor="end">Wins</text>
 <text x="34" y="166" font-size="21" fill="#142944" font-weight="700" text-anchor="start">2K</text>
 <rect x="148.96" y="157" width="240.74" height="4" rx="2" fill="#a14a11"/>
 <rect x="147.96" y="151" width="2" height="16" rx="0" fill="#a14a11"/>
@@ -67,5 +67,5 @@
 <text x="950" y="406" font-size="21" fill="#00765f" font-weight="700" text-anchor="end">+5.86%</text>
 <text x="1084" y="406" font-size="21" fill="#142944" font-weight="600" text-anchor="end">18/18</text>
 <rect x="34" y="432" width="1052" height="1" rx="0" fill="#dae4ef"/>
-<text x="34" y="464" font-size="19" fill="#465d78" font-weight="500" text-anchor="start">正值代表后台重排更快。2K、8K 的区间都跨过零，这两组未观察到稳定收益。</text>
+<text x="34" y="464" font-size="19" fill="#465d78" font-weight="500" text-anchor="start">Positive values favor background packing. The intervals cross zero at 2K and 8K.</text>
 </g></svg>

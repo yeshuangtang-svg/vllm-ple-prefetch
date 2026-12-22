@@ -1,22 +1,22 @@
-# PLE 磁盘预取与后台重排 · 完整实验附录
+# Disk-backed PLE prefetch and background packing
 
-[返回图解首页](README.md) · [已提交的 vLLM PR #75914](https://github.com/vllm-project/vllm/pull/75914)
+[Illustrated overview](README.md) · [vLLM PR #75914](https://github.com/vllm-project/vllm/pull/75914) · [Follow-up on graph padding](live-rows/README.md)
 
-**目标是缩短长提示的首 token 等待时间。** Qwen4-35B-A3B 的 BF16 PLE 表约 38.15 GiB。把权重留在 SSD 上可以节省显存，但每个 Prefill 块都要取出对应的行。即使下一块已经读完，推理线程仍要把去重后的权重恢复到每个 token 和 head 所需的顺序。本仓库的补丁把这一步移到 CPU 后台预取线程，历史实验代号为 P28。
+**The goal is to reduce time to first token for long prompts.** The BF16 PLE table for Qwen4-35B-A3B occupies about 38.15 GiB. Keeping it on SSD frees GPU memory, but each prefill chunk needs its rows. Even if the next chunk has already been read, the inference thread must restore deduplicated rows to token and head order. This patch moves that work to the CPU prefetch worker. The original experiment was called P28.
 
-[中文版 Draft PR](PR_BODY.zh-CN.md) · [英文原稿](PR_BODY.md) · [代码审阅导读](REVIEW.zh-CN.md) · [单一候选补丁](p28-main.patch) · [本轮代码与复现](acceptance/README.md) · [此前的移植与正确性验证](validation/README.md) · [历史实验索引](history/README.md)
+[PR text](PR_BODY.md) · [Review guide](REVIEW.md) · [Measured patch](p28-main.patch) · [Reproduction](acceptance/README.md) · [Earlier port and correctness checks](validation/README.md) · [History](history/README.md)
 
-> 此处保留早期实测基线和完整对照数据。已提交版本基于更新的 main，版本差异见首页。本文聚焦双 A800、BF16、TP=2 和本地 NVMe。配对省时为正表示更快，为负表示更慢。
+> This appendix preserves the measured revisions. The submitted version uses a newer main revision, as explained in the overview. The setup uses two A800 GPUs, BF16, TP=2 and local NVMe. Positive savings mean faster, negative values mean slower.
 
-**128K 冷页请求的首 token 延迟从官方 main 的 13.39 秒、完整 #66941 的 7.24 秒降到本补丁的 5.70 秒。** 相对两者的配对省时分别为 57.43% 和 21.39%。在本补丁内固定读取器和异步预取，后台重排单独省时 5.86%。
+**At 128K with cold pages, TTFT fell from 13.39 s on main and 7.24 s on the full #66941 to 5.70 s with this patch.** Paired savings were 57.43% and 21.39%, respectively. With the same reader and asynchronous prefetch, moving packing to the worker saved 5.86%.
 
-## 最终验收 · 同卡异步 Serving
+## Final benchmark with asynchronous serving on the same GPUs
 
-同一对 A800 串行轮测三个独立构建版本，统一开启异步调度。第一张表只比较未修改的官方 main（`0de17f47`）、完整 #66941 原版（`781b1a78`，开启重叠读取）和基于该 main 的本补丁（`packed`，源码树 `076f2ed5`）。本轮另外启动本补丁的 `async` 配置测量重排贡献。每批先取请求 TTFT 中位数，再跨批取中位数。省时按 18 对中的每一对计算 `100% × (1 − 本补丁耗时 / 对照耗时)` 后取中位数。
+We rotated three independently built versions serially on one A800 pair with asynchronous scheduling. The first table compares unmodified main (`0de17f47`), the full #66941 (`781b1a78`, read overlap enabled) and `packed` on the same main base (tree `076f2ed5`). We also ran the patch in `async` mode to isolate packing. Take median request TTFT within each batch, then the median across batches. Savings are the median of `100% × (1 − patch TTFT / reference TTFT)` over 18 pairs.
 
-### 冷页首读
+### First read with cold pages
 
-| 输入 | 官方 main (ms) | #66941 原版 (ms) | 本补丁 `packed` (ms) | 相对 main 省时 | 相对 #66941 省时 |
+| Prompt | Main (ms) | Original #66941 (ms) | Patch `packed` (ms) | Saved vs. main | Saved vs. #66941 |
 |---|---:|---:|---:|---:|---:|
 | 2K | 247.6 | 181.4 | 177.4 | 28.45% | 1.27% |
 | 8K | 869.7 | 628.2 | 613.9 | 29.75% | 2.26% |
@@ -25,11 +25,11 @@
 | 64K | 6806.8 | 3644.9 | 2925.0 | 57.05% | 19.82% |
 | 128K | 13387.5 | 7237.6 | 5702.3 | 57.43% | 21.39% |
 
-32K、64K、128K 对两个参考版本分别都是 18/18 组更快。128K 相对 #66941 省时的配对自助法 95% 区间为 20.59%～22.03%。三轮重复使用同一组输入，区间只反映这些输入的计时波动。
+At 32K, 64K and 128K, the patch won 18/18 pairs against each reference. The 128K paired bootstrap 95% interval against #66941 was 20.59%–22.03%. The three rotations repeat the same inputs, so intervals reflect timing variation for those inputs only.
 
-### 同一输入立即重放
+### Immediate replay of the same input
 
-| 输入 | 官方 main (ms) | #66941 原版 (ms) | 本补丁 `packed` (ms) | 相对 main 省时 | 相对 #66941 省时 |
+| Prompt | Main (ms) | Original #66941 (ms) | Patch `packed` (ms) | Saved vs. main | Saved vs. #66941 |
 |---|---:|---:|---:|---:|---:|
 | 2K | 181.5 | 181.8 | 178.4 | 1.67% | 2.19% |
 | 8K | 621.0 | 627.1 | 616.3 | 0.64% | 1.92% |
@@ -38,11 +38,11 @@
 | 64K | 4974.2 | 3643.5 | 2925.5 | 40.88% | 19.66% |
 | 128K | 10066.3 | 7235.1 | 5696.8 | 43.39% | 21.20% |
 
-128K 重放时官方 main 的进程读取量中位数约为 0 MiB，#66941 为 17,415 MiB，本补丁为 17,427 MiB。两种直读实现仍从存储读取。延迟优势伴随更高的 SSD 读取压力。冷页控制只针对 Linux 文件页，不能排除 SSD 控制器缓存。
+Median process reads at 128K on replay were about 0 MiB on main, 17,415 MiB on #66941 and 17,427 MiB with the patch. Both direct readers still access storage, trading extra SSD traffic for latency. The cold condition controls Linux file pages only. SSD controller caches may still affect measurements.
 
-### 单独衡量后台重排 · 冷页
+### Background packing alone with cold pages
 
-| 输入 | 本补丁仅预取 (ms) | 本补丁预取加重排 (ms) | 相对仅预取省时 | 胜出 |
+| Prompt | Prefetch only (ms) | Prefetch and packing (ms) | Saved vs. prefetch only | Wins |
 |---|---:|---:|---:|---:|
 | 2K | 179.8 | 177.4 | -0.25% | 8/18 |
 | 8K | 613.3 | 613.9 | -0.03% | 9/18 |
@@ -51,178 +51,178 @@
 | 64K | 3090.6 | 2925.0 | 5.45% | 18/18 |
 | 128K | 6050.9 | 5702.3 | 5.86% | 18/18 |
 
-两边均使用本补丁的 Linux AIO 读取器和一步预取，只有 `disk_prefetch` 配置不同。单块提示（≤8K）没有稳定收益。在 128K，后台重排省时 5.86%（95% 区间 5.68%～6.51%）。这项收益已包含在整套方案的结果中。
+Both modes use this patch's Linux AIO reader and one-step prefetch. Only `disk_prefetch` changes. Single-chunk prompts (≤8K) showed no consistent gain. At 128K packing saved 5.86% (95% interval 5.68%–6.51%). This effect is included in the full comparison.
 
-### 混合请求与正确性限制
+### Mixed requests and correctness limits
 
-| 并发 | 官方 main (ms) | #66941 原版 (ms) | 本补丁 `packed` (ms) | 相对 main 省时 | 相对 #66941 省时 | 相对 `async` 省时 |
+| Concurrency | Main (ms) | Original #66941 (ms) | Patch `packed` (ms) | Saved vs. main | Saved vs. #66941 | Saved vs. `async` |
 |---|---:|---:|---:|---:|---:|---:|
 | 2 | 1183.7 | 768.4 | 880.7 | 41.28% | 8.19% | 2.63% |
 | 4 | 1996.7 | 1477.4 | 1291.4 | 30.59% | 7.61% | 4.72% |
 | 8 | 1370.6 | 1078.7 | 1121.7 | 19.37% | 2.91% | -2.88% |
 
-混合请求表使用冷页。8 并发时，`packed` 相对 `async` 仅 7/18 对更快，单请求 P95 从 1393.4 ms 升至 1453.7 ms。立即重放配对退步 2.21%，P95 从 1377.6 ms 升至 1506.4 ms。两个退步的区间均跨零，建议后台重排默认关闭。并发波动较大，批次中位数之比与配对省时可能方向相反。
+The mixed table uses cold pages. At concurrency eight, `packed` beat `async` in only 7/18 pairs and request P95 rose from 1393.4 ms to 1453.7 ms. On immediate replay the paired slowdown was 2.21% and P95 rose from 1377.6 ms to 1506.4 ms. Both intervals crossed zero. We recommend leaving packing off by default. With variable arrivals, the ratio of batch medians can move in the opposite direction from median paired savings.
 
-**原生 HTTP 输出存在差异。** 128K 冷页首 token 对三种参考模式均为 18/18 一致，完整 8 token 对 main 为 18/18、对 #66941 为 16/18。16K 冷页首 token 对 main 和 #66941 均为 9/18，对仅预取为 6/18。官方 main 重复同一 16K 输入时也会变化，首读和重放共 36 次，首 token 为 62 的有 21 次，为 13 的有 15 次。8 并发冷页的首 token 对 main 为 127/144、对 #66941 为 111/144。无法由这些数据唯一归因或宣称原生逐位等价。
+**Native HTTP outputs varied.** At 128K cold, all three references matched the first token in 18/18 runs. All eight tokens matched main in 18/18 and #66941 in 16/18. At 16K cold, the first token matched main and #66941 in 9/18 each and prefetch alone in 6/18. Main also varied across 36 cold reads and replays of the same 16K input. Token 62 appeared first 21 times and token 13 appeared first 15 times. At concurrency eight with cold pages, first tokens matched main in 127/144 and #66941 in 111/144. These results cannot isolate a single cause or establish native bitwise equivalence.
 
-共 1,296 个正式批次、2,880 个请求。12 个服务轮次均无抢占。串行磁盘锁和流量检测发现两组预热受干扰，已重测。正式计时无超阈值批次。GPU 4、5 结束后均为 0 MiB、0%。[原始记录与复算](acceptance/README.md) · [95% 区间和输出匹配](acceptance/results/summary.csv) · [P95 和资源占用](acceptance/results/metrics.csv) · [结束记录](acceptance/results/released.csv)
+Across 1,296 measured batches and 2,880 requests, all 12 service runs recorded zero preemptions. Disk locking and traffic checks identified two affected warmup pairs, which we reran. All measured batches stayed within the thresholds. GPUs 4 and 5 ended at 0 MiB and 0%. [Records and verification](acceptance/README.md) · [95% intervals and agreement](acceptance/results/summary.csv) · [P95 and resources](acceptance/results/metrics.csv) · [Final state](acceptance/results/released.csv)
 
-## 1. 五个版本分别做了什么？
+## 1. What do the five implementations do?
 
-| 版本 | 原始数据中的标识 | 如何读取 SSD | 谁恢复权重行顺序 |
+| Implementation | Raw label | SSD reads | Who restores row order? |
 |---|---|---|---|
-| [官方 vLLM main](https://github.com/vllm-project/vllm/blob/0de17f47d85b047f4180db3d5ef06b12ae884fb5/vllm/models/qwen4_exp/nvidia/ngram_embedding.py) | 本轮 `main`，早期同步调度表用 `bare_warm`、`bare_cold` | 按需缓冲读取 | CPU 推理线程 |
-| [本补丁](p28-main.patch) 仅异步预取 | `async` | 用 Linux AIO 提前直读下一块 | CPU 推理线程 |
-| **本补丁开启后台重排** | `packed` | 用 Linux AIO 提前直读下一块 | CPU 后台线程重排，推理线程核验整块或首尾区间，并处理剩余行 |
-| [#66941 原版](https://github.com/vllm-project/vllm/pull/66941) | `pr` | 用 io_uring 提前直读下一块 | CPU 推理线程 |
-| [#66941 加整块命中重排](validation/port.py) | `port` | 沿用 #66941 的 io_uring 读取器 | CPU 后台线程重排，只有整块行号完全一致才直接复制 |
+| [Upstream main](https://github.com/vllm-project/vllm/blob/0de17f47d85b047f4180db3d5ef06b12ae884fb5/vllm/models/qwen4_exp/nvidia/ngram_embedding.py) | `main` here, `bare_warm` and `bare_cold` in older synchronous runs | Buffered on demand | CPU inference thread |
+| [Patch](p28-main.patch) with prefetch only | `async` | Linux AIO direct reads one chunk ahead | CPU inference thread |
+| **Patch with background packing** | `packed` | Linux AIO direct reads one chunk ahead | Worker packs. Inference thread verifies full or prefix/suffix matches and handles remaining rows. |
+| [Original #66941](https://github.com/vllm-project/vllm/pull/66941) | `pr` | io_uring direct reads one chunk ahead | CPU inference thread |
+| [Experimental port to #66941](validation/port.py) | `port` | Same io_uring reader as #66941 | Worker packs. Direct copy requires a full row-ID match. |
 
-Linux AIO 和 io_uring 都是 Linux 内核提供的异步读盘接口。**读盘**决定怎样从 SSD 取出权重，**重排**决定哪个 CPU 线程把去重后的权重行恢复成模型需要的顺序。“前台”指需要这些权重才能继续执行的 CPU 推理线程。使用后台重排时，CPU 工作线程可以在 GPU 计算当前块的同时准备下一块。
+Linux AIO and io_uring are asynchronous disk interfaces in the Linux kernel. **Reading** fetches weights from SSD. **Packing** restores the model's order after deduplication. The foreground is the CPU inference thread that needs the weights to proceed. A background worker can prepare the next chunk while the GPU computes the current one.
 
-实测候选由官方 main `0de17f47` 加上 [p28-main.patch](p28-main.patch) 构建。`async` 与 `packed` 是同一补丁的两种配置。另一组实验以 #66941 的 `781b1a78` 为基线，`port` 只用于对照。提交给 vLLM 的候选补丁不依赖 #66941。
+We applied [p28-main.patch](p28-main.patch) to upstream main `0de17f47`. The `async` and `packed` modes share that patch. A separate experiment uses #66941 at `781b1a78` as its baseline. The `port` variant is experimental. The submitted vLLM patch has no dependency on #66941.
 
-### 本补丁在 `packed` 模式下的工作流程
+### Workflow in `packed` mode
 
 ```mermaid
 flowchart LR
-    A[已知的下一块提示 token] --> B[沿用模型哈希计算行 ID]
-    B --> C[后台去重并从 SSD 取行]
-    C --> D[按预测顺序组装权重]
-    E[GPU 计算当前块] --> F[核对新一轮实际行 ID]
+    A[Known next prompt chunk] --> B[Compute row IDs with the model hash]
+    B --> C[Deduplicate and read SSD rows in the worker]
+    C --> D[Pack weights in predicted order]
+    E[GPU processes current chunk] --> F[Check actual row IDs for the new step]
     D --> F
-    F -->|整块一致| G[连续复制]
-    F -->|部分一致| H[复制已核验区间并补齐缺行]
-    F -->|未完成且预测失效| I[丢弃旧任务结果并按实际请求读取]
-    G --> J[沿用原有设备暂存与计算]
+    F -->|Full match| G[Copy contiguous rows]
+    F -->|Partial match| H[Copy verified spans and read missing rows]
+    F -->|Stale and in flight| I[Ignore stale result and read requested rows]
+    G --> J[Use existing device staging and compute]
     H --> J
     I --> J
 ```
 
-例如下一块预测的行号是 `[7, 3, 7, 9]`，读取器只需取出 `[3, 7, 9]` 三行。后台把对应权重排成 `[W7, W3, W7, W9]`。下一轮仍按实际行号校验。CPU 不需要猜测未来生成的 token，纯 Decode 不做下一块预测。
+For predicted row IDs `[7, 3, 7, 9]`, the reader fetches only `[3, 7, 9]`. The worker packs `[W7, W3, W7, W9]`. The next step still verifies the actual IDs. The CPU never guesses future generated tokens. Pure decode skips next-chunk prediction.
 
-## 2. 早期异步消融 · 另含 #66941 的实验移植版
+## 2. Earlier asynchronous ablations, including the experimental port to #66941
 
 <details>
-<summary>展开查看此前的 10 对换卡实验。与上方 18 对同卡验收分开报告。</summary>
+<summary>Show the 10-pair GPU swap tests, separate from the 18-pair same-device benchmark above</summary>
 
-两组实验均开启 vLLM 异步调度，使用流式 HTTP、显式输入 ID、禁用前缀缓存、贪心输出 8 token。每种输入各做 10 对，交换物理 GPU 卡对后各测 5 对。每批取各请求 TTFT 的中位数，表中报告各批次结果的中位数。计时从发送 HTTP 请求到收到首个 token。
+Both experiments enabled asynchronous scheduling, streaming HTTP and explicit token IDs. We disabled prefix caching and generated eight greedy tokens. We measured five pairs per GPU assignment, ten per input. The displayed time is the median of batch medians, from HTTP submission to the first token.
 
-每对先计算 `100% × (1 − 实验版 TTFT / 对照版 TTFT)`，再取 10 对的中位数。用表内两列耗时中位数直接相除，可能得到不同的百分比。
+We computed `100% × (1 − candidate TTFT / reference TTFT)` per pair and took the median of ten pairs. Dividing the displayed medians can produce a different percentage.
 
-### 2.1 本补丁开启后台重排后，能比仅异步预取快多少？
+### 2.1 What does packing add to prefetch alone?
 
-两边使用同一份补丁和同一个 Linux AIO 读取器，都提前读取下一块。只把 `disk_prefetch` 从 `async` 改为 `packed`。
+Both use the same patch and Linux AIO reader to prefetch the next chunk. Only `disk_prefetch` changes from `async` to `packed`.
 
-| 输入 | 本补丁仅预取 `async` (ms) | 本补丁预取加重排 `packed` (ms) | 相对 `async` 省时 | 胜出组数 |
+| Prompt | Prefetch only `async` (ms) | Background packing `packed` (ms) | Saved vs. `async` | Wins |
 |---|---:|---:|---:|---:|
 | 32K | 1696.8 | 1626.7 | **4.62%** | 10/10 |
 | 128K | 6235.4 | 5705.1 | **8.32%** | 10/10 |
 
-### 2.2 在 #66941 原版上单独增加整块命中重排，能快多少？
+### 2.2 What does full-hit packing add to the original #66941?
 
-两边都使用 #66941 的 io_uring 读取器和预取逻辑。[实验移植脚本](validation/port.py) 只让后台按预测顺序排好权重，并在所有行号匹配时直接复制。该实验没有加入本补丁的部分命中复用。
+Both variants use #66941's io_uring reader and prefetch logic. The [experimental port](validation/port.py) packs weights in predicted order and copies them directly on a full row-ID match. It excludes the patch's partial reuse.
 
-| 输入 | #66941 原版 (ms) | #66941 加整块命中重排 (ms) | 相对 #66941 原版省时 | 胜出组数 |
+| Prompt | Original #66941 (ms) | #66941 + full-hit packing (ms) | Saved vs. original #66941 | Wins |
 |---|---:|---:|---:|---:|
 | 32K | 2104.7 | 1713.6 | **18.07%** | 10/10 |
 | 128K | 8003.9 | 6106.2 | **23.63%** | 10/10 |
 
-交换 GPU 前后，32K 分别省时 18.08%、18.07%，128K 分别省时 23.43%、23.77%。**23.63% 衡量的是 #66941 加整块命中重排相对 #66941 原版的收益。** 跨表对比会同时改变读取器及其周边实现，不能据此比较两种读盘接口的快慢，也不能把省时比例相加。
+Before and after swapping GPUs, savings were 18.08% and 18.07% at 32K, and 23.43% and 23.77% at 128K. **The 23.63% measures full-hit packing added to #66941 against the original #66941.** Comparing across tables changes both the reader and surrounding code. These experiments cannot rank the I/O APIs in isolation. Do not add the percentages.
 
-[独立 CPU 计时](evidence/profile.csv) · [逐组省时](validation/results/pairs.csv) · [逐请求 TTFT](validation/results/requests.csv) · [两次换卡、P95 和输出匹配](validation/results/summary.csv) · [#66941 实验移植脚本](validation/port.py)
+[Separate CPU timings](evidence/profile.csv) · [Paired savings](validation/results/pairs.csv) · [Request TTFT](validation/results/requests.csv) · [GPU swaps, P95 and agreement](validation/results/summary.csv) · [Port script](validation/port.py)
 
-### 混合请求
+### Mixed requests
 
-这里的 2、4、8 是同批并发数。对应输入长度见 [复现说明](validation/README.md)。P95 是全部正式请求的延迟分位数，与批次中位数的统计对象不同。
+Concurrency is the number of simultaneous requests in the batch (2, 4 or 8). See [input lengths](validation/README.md). P95 uses all measured requests, while the TTFT column summarizes batch medians.
 
-每行箭头左侧为对照版，右侧为实验版。首 token 相同表示两版在相同输入位置生成了同一个首 token。
+Each arrow runs from reference to candidate. A first-token match means both versions generated the same first token for a given input slot.
 
-| 对照 → 实验 | 并发 | 批次 TTFT 中位数 (ms) | 配对省时 | 胜出 | 请求 P95 (ms) | 首 token 相同 |
+| Reference → candidate | Concurrency | Median batch TTFT (ms) | Paired savings | Wins | Request P95 (ms) | First-token matches |
 |---|---:|---:|---:|---:|---:|---:|
-| #66941 原版 → #66941 加整块命中重排 | 2 | 1023.8 → 1124.1 | +3.05% | 6/10 | 1475.4 → 1495.3 | 20/20 |
-| #66941 原版 → #66941 加整块命中重排 | 4 | 1738.7 → 1519.9 | +12.99% | 6/10 | 1997.0 → 2074.4 | 40/40 |
-| #66941 原版 → #66941 加整块命中重排 | 8 | 1059.8 → 1029.2 | +5.71% | 7/10 | 1427.8 → 1606.9 | 73/80 |
-| 本补丁 `async` → 本补丁 `packed` | 2 | 1133.8 → 1075.4 | +7.49% | 7/10 | 1307.7 → 1275.0 | 20/20 |
-| 本补丁 `async` → 本补丁 `packed` | 4 | 1563.9 → 1248.0 | +12.34% | 6/10 | 1971.0 → 1937.6 | 40/40 |
-| 本补丁 `async` → 本补丁 `packed` | 8 | 1003.6 → 1019.2 | -2.77% | 4/10 | 1472.7 → 1591.6 | 67/80 |
+| Original #66941 → #66941 with full-hit packing | 2 | 1023.8 → 1124.1 | +3.05% | 6/10 | 1475.4 → 1495.3 | 20/20 |
+| Original #66941 → #66941 with full-hit packing | 4 | 1738.7 → 1519.9 | +12.99% | 6/10 | 1997.0 → 2074.4 | 40/40 |
+| Original #66941 → #66941 with full-hit packing | 8 | 1059.8 → 1029.2 | +5.71% | 7/10 | 1427.8 → 1606.9 | 73/80 |
+| Patch `async` → `packed` | 2 | 1133.8 → 1075.4 | +7.49% | 7/10 | 1307.7 → 1275.0 | 20/20 |
+| Patch `async` → `packed` | 4 | 1563.9 → 1248.0 | +12.34% | 6/10 | 1971.0 → 1937.6 | 40/40 |
+| Patch `async` → `packed` | 8 | 1003.6 → 1019.2 | -2.77% | 4/10 | 1472.7 → 1591.6 | 67/80 |
 
-**8 并发是后台重排默认关闭的直接理由。** 两组实验的请求 P95 都升高了。本补丁从 `async` 切换到 `packed` 时，批次 TTFT 配对退步 2.77%。2、4 并发波动也较大，例如给 #66941 加整块命中重排后，4 并发换卡前后的配对省时分别为 −4.82%、+22.60%。每种负载仅重复同一组输入，期间有 CPU 构建负载，暂不外推到多租户吞吐。
+**The eight-request results support keeping packing off by default.** Request P95 increased in both experiments. Switching this patch from `async` to `packed` increased paired batch TTFT by 2.77%. Results at two and four requests varied too. For example, adding full-hit packing to #66941 at concurrency four saved −4.82% and +22.60% before and after swapping GPUs. Each workload repeated a single input set while CPU builds were active. Multi-tenant throughput remains untested.
 
 </details>
 
-## 3. 历史实验，整套方案与官方 main、#66941 原版相比如何？
+## 3. Historical comparisons against main and the original #66941
 
-**本表使用更早的补丁和同步调度。** 官方 main 为 `28813522`，#66941 原版为 `781b1a78`，[我们的历史补丁](evidence/previous-p28.patch) 对应源码树 `1ebd407d`，早于本轮过期任务处理和锁页传输修订。以下收益包含直读、预取与重排等多项变化。首页首表已单独列出本轮异步调度下对未经修改的官方 main 的实测。
+**These results use an earlier patch and synchronous scheduling.** Main was `28813522` and #66941 was `781b1a78`. The [historical patch](evidence/previous-p28.patch) produced tree `1ebd407d` before the changes to stale work and pinned transfers. Savings include direct I/O, prefetch and packing. The first table in the overview reports the newer asynchronous comparison with unmodified main.
 
-| 输入 | 官方 main 热页 (ms) | #66941 原版 (ms) | 我们的历史补丁 (ms) | 历史补丁相对 main 省时 | 历史补丁相对 #66941 省时 |
+| Prompt | Warm main (ms) | Original #66941 (ms) | Earlier patch (ms) | Saved vs. main | Saved vs. #66941 |
 |---|---:|---:|---:|---:|---:|
 | 8K | 760.0 | 670.5 | 656.3 | 15.15% | 5.63% |
 | 32K | 3101.4 | 2163.0 | 1664.6 | 46.00% | 22.77% |
 | 128K | 12534.1 | 8311.3 | 5869.7 | 53.23% | 29.29% |
 
-32K、128K 相对两套参考各 12/12 对更快。主线使用冷页请求后的立即重放，另两组使用直读。同输入、同物理卡对、同重复编号跨轮匹配，距 main 约 69 分钟，距 #66941 约 11 分钟。8K 只有一个 Prefill 块，不把波动归因于跨块重排。
+At 32K and 128K the patch won 12/12 pairs against each reference. Main used immediate replay after a cold request. Both other modes used direct reads. Pairs matched input, physical GPUs and repetition across rotations, about 69 minutes apart for main and 11 minutes apart for #66941. At 8K, a single prefill chunk leaves no opportunity for cross-chunk packing.
 
 <details>
-<summary>展开查看冷页、同后端消融、负收益和 CPU 分解</summary>
+<summary>Show cold reads, same-reader ablations, regressions and CPU timings</summary>
 
-| 变化 | 32K | 128K | 能说明什么 |
+| Change | 32K | 128K | Interpretation |
 |---|---:|---:|---|
-| 官方 main 冷页 → 我们的历史补丁 | 4748.9 → 1664.6 ms | 18140.8 → 5869.7 ms | 整条路径配对省时 64.60% / 67.66% |
-| 缓冲冷页，仅开一步预取 | +17.58% | +20.88% | 异步读可减少等待 |
-| 缓冲冷页，预取后再开重排 | −1.15% | −0.63% | 缓冲读下未证明增量 |
-| 同一 Linux AIO 直读，预取后再开重排 | 1746.5 → 1622.6 ms | 6415.8 → 5817.6 ms | 独立 AB/BA，省 7.14% / 9.45%，均 10/10 胜 |
-| CPU 等待结束后的累计工作，每请求每 rank | 129.8 → 21.2 ms | 622.6 → 111.1 ms | 独立插桩，不能直接当作 TTFT 减少量 |
+| Cold main → earlier patch | 4748.9 → 1664.6 ms | 18140.8 → 5869.7 ms | Full-path paired savings of 64.60% / 67.66% |
+| Cold buffered reads plus one-step prefetch | +17.58% | +20.88% | Asynchronous reads can reduce waits. |
+| Add packing to cold buffered prefetch | −1.15% | −0.63% | No demonstrated incremental gain. |
+| Add packing with identical Linux AIO direct reads | 1746.5 → 1622.6 ms | 6415.8 → 5817.6 ms | Separate AB/BA experiment saved 7.14% / 9.45%, both 10/10 wins. |
+| Cumulative CPU work after waiting, per request per rank | 129.8 → 21.2 ms | 622.6 → 111.1 ms | Separate instrumentation. These times do not translate directly into TTFT savings. |
 
-[420 条原始记录](evidence/requests.csv) · [配对](evidence/pairs.csv) · [汇总](evidence/summary.csv) · [实验复现](evidence/REPRO.md)
+[420 records](evidence/requests.csv) · [Pairs](evidence/pairs.csv) · [Summary](evidence/summary.csv) · [Reproduction](evidence/REPRO.md)
 
 </details>
 
-## 4. 先前的受控正确性验证与代价
+## 4. Controlled correctness checks and costs
 
-| 验收 | 结果 |
+| Check | Result |
 |---|---|
-| 本补丁 `packed` 对官方 main `0de17f47`，固定 QSA 排序 | 11/11 续写一致，268/268 主机权重行摘要和 268/268 logits 摘要一致 |
-| 本补丁 `packed` 对官方 main，18 篇真实文本、76,782 个目标 token | 平均 NLL 均为 0.735407，PPL 均为 **2.086331**，18/18 逐篇 NLL 摘要和续写一致 |
-| #66941 加整块命中重排对 #66941 原版，固定 QSA 排序 | 25/25 续写、326/326 主机行和 logits 摘要一致，包含三种混合请求 |
-| 本补丁 `async` 对 `packed`，开启异步调度并固定提交顺序与 QSA 排序 | 2、4、8 请求共 14/14 续写一致，58/58 主机行和 logits 摘要一致 |
-| 此前的原生 QSA 和 HTTP 并发（10 对） | 8 并发首 token 一致数为 `async` 对 `packed` 67/80，#66941 原版对 #66941 加整块命中重排 73/80。其余形状的首 token 一致，完整 8 token 仍有差异 |
+| `packed` vs. main `0de17f47`, fixed QSA order | 11/11 continuations, 268/268 host row digests and 268/268 logit digests matched. |
+| `packed` vs. main, 18 real documents and 76,782 targets | Both had mean NLL 0.735407 and PPL **2.086331**. Per-document NLL digests and continuations matched on 18/18. |
+| Full-hit packing on #66941 vs. original #66941, fixed QSA order | 25/25 continuations and 326/326 host row and logit digests matched, including three mixed workloads. |
+| `async` vs. `packed`, asynchronous scheduling with fixed submission and QSA order | Across batches of 2, 4 and 8, all 14/14 continuations and 58/58 host row and logit digests matched. |
+| Earlier concurrent HTTP with native QSA (10 pairs) | At concurrency eight, first tokens matched in 67/80 requests for `async` vs. `packed` and 73/80 for original #66941 vs. full-hit packing. First tokens matched at other shapes but eight-token sequences could differ. |
 
-8 并发对照组重复同一输入时，部分位置自身也出现多种首 token。固定顺序结果有助于排查权重行是否出错，但不能独立证明真实请求差异只来自 QSA。具体值见 [HTTP 原始记录](validation/results/) · [main 对照](validation/results/stable-summary.csv) · [#66941 对照](validation/results/cross/stable-summary.csv) · [混合请求固定顺序复测](validation/results/ordered/stable-summary.csv)。
+At concurrency eight the reference itself produced multiple first tokens for some slots across repetitions. Fixing order helps check weight rows, but cannot attribute all live differences to QSA. [HTTP records](validation/results/) · [Main comparison](validation/results/stable-summary.csv) · [#66941 comparison](validation/results/cross/stable-summary.csv) · [Ordered mixed batches](validation/results/ordered/stable-summary.csv)
 
-- 修正了已启动的过期预取阻塞无关请求的问题。旧实现的两个慢读用例均失败，修订后通过。预测仍匹配时可以等待所需数据。
-- 每个进程按需扩到 16 个读取线程，每线程最多 16 个在途 I/O。8192 token 的 BF16 配置下，额外的顺序副本约 32 MiB/rank，另有去重行和索引。直读绕过页缓存，热页可能吃亏。
-- [真实 O_DIRECT 压测](validation/stress.txt) 包括 60 次并发调用和 20 次预期短读。[模拟故障](validation/faults.txt) 覆盖初始化、线程创建、部分提交、事件错误和恢复。
+- The fix prevents a stale prefetch already in flight from blocking unrelated requests. Both slow-read cases failed before the change and passed after it. A matching prediction can still wait for required data.
+- Each process grows to 16 reader threads on demand, each with up to 16 outstanding I/Os. At 8192 BF16 tokens, the ordered copy adds about 32 MiB per rank plus unique rows and indices. Direct I/O bypasses the page cache and can hurt warm workloads.
+- The [real O_DIRECT stress test](validation/stress.txt) covered 60 concurrent calls and 20 expected short reads. [Simulated failures](validation/faults.txt) covered initialization, thread creation, partial submission, event errors and recovery.
 
-### 实测代码的本地回归
+### Local regression tests for the measured build
 
-[官方 main](validation/results/base15-tests.txt) 通过 147 项，[完整重建的候选](validation/results/upstream-tests.txt) 通过 167 项。两边均有 2 个相同的 RDMA 用例失败，要求 SM89+，A800 为 SM80。两边均跳过 1 项。候选的 [文件系统测试](validation/results/upstream-fs.txt) 83/83 通过。[构建摘要](validation/results/build-excerpt.txt) · [故障修复前](validation/results/before.txt) · [修复后](validation/results/after.txt) · [pre-commit](validation/results/lint2.log) · [实验结束设备状态](validation/results/gpu-after.csv)
+[Main](validation/results/base15-tests.txt) passed 147 tests and the [fully rebuilt candidate](validation/results/upstream-tests.txt) passed 167. Both skipped one test and failed the same two RDMA cases requiring SM89+ on SM80 A800 GPUs. The candidate passed 83/83 [filesystem tests](validation/results/upstream-fs.txt). [Build excerpt](validation/results/build-excerpt.txt) · [Before](validation/results/before.txt) · [After](validation/results/after.txt) · [Pre-commit](validation/results/lint2.log) · [Final GPU state](validation/results/gpu-after.csv)
 
-**建议以可选的后台重排为 Draft 讨论重点。** 长提示在两套后端都能看到收益，优先讨论复用现有读取接口。混合请求的尾延迟、原生输出变化和硬件覆盖仍需披露。此处列出本地验证，当前上游检查状态见 [PR 检查页](https://github.com/vllm-project/vllm/pull/75914/checks)。
+**Review background packing as an opt-in feature.** Both readers benefited on long prompts. Consider reusing an existing reader interface. Mixed-request tail latency, native output variation and hardware coverage remain limitations. For upstream checks, see [PR checks](https://github.com/vllm-project/vllm/pull/75914/checks).
 
-## 5. 使用和复现
+## 5. Usage and reproduction
 
-以下是**应用并构建此补丁后**的参数。两个新增选项默认关闭。优先在多块长提示上做本机对照。
+**Apply and build the patch first.** Both new options default to off. Start with local comparisons on long, multi-chunk prompts.
 
 ```bash
 vllm serve "$MODEL" --tensor-parallel-size 2 \
   --engram-config '{"disk_offload":true,"disk_direct_io":true,"disk_prefetch":"packed"}'
 ```
 
-只看后台重排的增量，把 `packed` 换成 `async`。回到官方磁盘路径时只保留 `{"disk_offload":true}`。[本轮三方验收复现](acceptance/README.md) · [此前的受控诊断和移植实验复现](validation/README.md)。
+Switch `packed` to `async` to isolate the effect of packing. Use only `{"disk_offload":true}` for the stock disk path. [Full asynchronous benchmark](acceptance/README.md) · [Controlled diagnostics and experimental port](validation/README.md).
 
 ```bash
 python -B verify.py
 ```
 
-## 6. 更早的实验
+## 6. Earlier experiments
 
-| 读者关心的问题 | 建议先看 |
+| Question | Start here |
 |---|---|
-| SSD 比 CPU 常驻节约多少内存？ | [三种放置方式与十轮数据](history/storage/measurements.csv) |
-| 为什么少读了 90% 以上，延迟却变化不大？ | [跨请求和 KV 命中](history/storage/paired.csv) |
-| 哪些方向被淘汰？ | [P01–P31 方向与历史对照](history/README.md) |
-| CPU 预计算行号有用吗？ | [P30 四组控制变量实验](history/p30_1217b/summary.csv) |
-| 混合请求按区间复用有用吗？ | [P31 共 540 对历史测量](history/p31_1217/aggregate.csv) |
-| 怎样从原始响应重算历史收益？ | [770 批、3,640 条请求及复算脚本](history/final9/README.md) |
+| How much host memory does SSD placement save? | [Three placements, ten runs](history/storage/measurements.csv) |
+| Why can reads fall by over 90% while latency barely changes? | [Cross-request and KV hits](history/storage/paired.csv) |
+| Which approaches did we drop? | [P01–P31 and historical comparisons](history/README.md) |
+| Does precomputing row IDs on the CPU help? | [Four P30 controls](history/p30_1217b/summary.csv) |
+| Does span reuse help mixed batches? | [540 historical P31 pairs](history/p31_1217/aggregate.csv) |
+| How can I recompute savings from individual responses? | [770 batches, 3,640 requests and verifier](history/final9/README.md) |
 
-[p28-main.patch](p28-main.patch) 是实测版的九文件补丁，提交上游的版本见 [PR 差异](https://github.com/vllm-project/vllm/pull/75914/files)。历史实验、诊断工具及 PR 草稿都留在本仓库。模型、个人语料和凭据不随仓库分发。
+[p28-main.patch](p28-main.patch) is the nine-file patch used for measurement. See the [upstream diff](https://github.com/vllm-project/vllm/pull/75914/files) for the submitted revision. This repository includes earlier experiments, diagnostics and the draft PR. It excludes weights, private corpora and credentials.

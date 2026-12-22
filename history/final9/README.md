@@ -1,30 +1,30 @@
-# P28 最终集成版双卡验收
+# Two-GPU validation of the integrated P28 patch
 
-[原始计时汇总](trials.csv) · [配对明细](pairs.csv) · [配对区间](savings.csv) · [正确性](quality.csv) · [回归差异](ci_report.json) · [实测补丁](p28-vllm.patch) · [离线复算](verify_results.py)
+[Trial summary](trials.csv) · [Pairs](pairs.csv) · [Intervals](savings.csv) · [Correctness](quality.csv) · [Regression comparison](ci_report.json) · [Measured patch](p28-vllm.patch) · [Offline verification](verify_results.py)
 
-2026-12-19，双 A800 80 GB，Qwen4-35B-A3B BF16、TP=2、SSD，流式 HTTP。20 次服务启动，770 个正式批次、3,640 条请求，747 批通过额外磁盘读取和显卡占用筛选。无抢占或检测到的 I/O 回退。两张卡结束时均为 0 MiB、0% 利用率。
+On 2026-12-19 we ran streaming HTTP with Qwen4-35B-A3B BF16, TP=2, two 80 GB A800 GPUs and SSD storage. Across 20 server starts, 770 measured batches and 3,640 requests, 747 batches passed additional disk-read and GPU occupancy filters. We detected no preemptions or I/O fallbacks. Both GPUs ended at 0 MiB and 0% utilization.
 
-| 负载 | P28 最终版 TTFT | 相对 main 冷页 | 相对 main 暖页 | 相对完整 #66941 | 相对同版仅异步直读 | 同版胜出 |
+| Workload | P28 TTFT | Saved vs. cold main | Saved vs. warm main | Saved vs. full #66941 | Saved vs. same-build async | Wins vs. async |
 |---|---:|---:|---:|---:|---:|---:|
-| 短请求合集 | 585 ms | 32.11% | 14.81% | 6.44% | −2.35% | 26/60 |
-| 长请求合集 | 2,074 ms | 54.53% | 33.42% | 15.79% | 4.06% | 44/50 |
-| 单条 32K | 1,605 ms | 57.41% | 37.04% | 17.23% | 4.75% | 10/10 |
-| 单条 128K | 5,762 ms | 60.15% | 44.08% | 22.38% | 6.91% | 10/10 |
+| Short prompts | 585 ms | 32.11% | 14.81% | 6.44% | −2.35% | 26/60 |
+| Long prompts | 2,074 ms | 54.53% | 33.42% | 15.79% | 4.06% | 44/50 |
+| Single 32K | 1,605 ms | 57.41% | 37.04% | 17.23% | 4.75% | 10/10 |
+| Single 128K | 5,762 ms | 60.15% | 44.08% | 22.38% | 6.91% | 10/10 |
 
-**建议让后台重排保持可选，优先用于多块长提示。** 直读线程先按行 ID 去重，P28 在后台按预测的 token 顺序恢复权重行，消费端核对 ID 后复用匹配部分。长请求同版增量的 95% 区间为 1.58%～6.32%，短请求为 −8.87%～1.67%，短请求排除干扰后为 +0.38%。相对完整 #66941 的结果还包含版本和读盘实现差异。短请求不宜默认启用重排。
+**Keep background packing opt-in for long, multi-chunk prompts.** The direct reader deduplicates row IDs. P28 packs the rows in predicted token order, then the consumer verifies IDs and reuses matches. Same-build 95% intervals were 1.58%–6.32% for long requests and −8.87%–1.67% for short ones. After filtering interference, short requests saved +0.38%. The comparison with full #66941 also includes version and reader differences.
 
-## 如何读这批数据
+## How to read this run
 
-- A 为 main 9d96fcd5，F 为同版加缓冲预取和重排，分别测文件冷页及紧接着的暖页。对独立分片副本使用 fadvise 和 mincore 检查驻留率，不控制 SSD 固件缓存。Bdirect 为完整 [#66941](https://github.com/vllm-project/vllm/pull/66941) 781b1a78，启用 io_uring 和预取。C、P 使用 9d96fcd5 加同一份补丁和 Linux AIO 直读，仅将 disk_prefetch 从 async 改为 packed。无 P31，未修改生产 QSA。此处的 main 固定在测试提交，后续移植不沿用这组数据宣称实测。
-- 两轮服务启动顺序相反，每轮各负载预热两次、正式五次。配对按输入哈希、负载、轮次与重复号匹配，同批请求取首 token 延迟中位数，对每对计算 100 × (1 − 候选 / 对照)，再取中位数。95% 区间对负载和组分层重采样 2500 次。并发请求到达时间可能波动。筛选条件见 perf9.py。短负载预算 1024、chunk 512，长负载预算 8192、阈值 0。详见各服务的 command.json 和 jobs.json。
-- 正式计时使用原生 QSA。与 main 串行 HTTP 一致 37/37 请求、520/520 token。与完整 #66941 为 16/37 整条、373/520 token，相同输出长度下比较速度，不能据此声称跨版本质量等价。压力探测含 87 个正常请求和 12 次客户端断连，未单独证明服务端回收取消资源。
-- 确定性 Top-K 诊断的 11/11 请求逐值一致。32K、128K 各自首次直接读取注入 EIO，两个 rank 均能回退并对齐。原生 QSA 下首 token 11/11，八 token 序列 7/11。相同 ID 的 222/222 个 rank 步骤权重字节一致。固定续写后另有 68/68 个 rank 步骤一致，Top-K 索引与 logits 仍有差异。main 自身重复也有差异，未确认唯一原因。保留 compare 和 forced 的失败状态。
-- 三套定向回归合计 main 530 通过、36 失败、90 跳过，补丁 543 通过、36 失败、90 跳过。新增 13 项均通过，失败套件复跑无新增失败。包含 A800 不支持的硬件路径，不能称完整上游 CI 全绿。文件系统扩展单独重建，未修改的 CUDA 扩展复用 afee139e 构建。
+- A is main `9d96fcd5`. F adds buffered prefetch and packing to that revision. Both ran with cold file pages followed by immediate warm replay. We checked separate shard copies with fadvise and mincore. SSD firmware caches were uncontrolled. Bdirect is the complete [#66941](https://github.com/vllm-project/vllm/pull/66941) at `781b1a78` with io_uring and prefetch. C and P use the same patch on `9d96fcd5` and Linux AIO direct reads, changing only `disk_prefetch` from `async` to `packed`. P31 was absent and production QSA unchanged. Results apply to the pinned revision only.
+- We reversed the startup order in the second rotation. Each workload ran two warmups and five measurements per rotation. Match by input hash, workload, rotation and repetition. Take median TTFT per batch, then the median of `100 × (1 − candidate / reference)` across pairs. We used 2,500 bootstrap resamples stratified by workload and group for the 95% intervals. Concurrent arrival times can vary. See `perf9.py` for filters. Short workloads used a 1024-token budget and 512-token chunks. Long workloads used 8192 and threshold 0. See each server's `command.json` and `jobs.json`.
+- Timed runs used native QSA. Serial HTTP matched main on 37/37 requests and 520/520 tokens, and full #66941 on 16/37 sequences and 373/520 tokens. We compared speeds at equal output lengths. Cross-version quality equivalence remains unproven. Stress probes covered 87 normal requests and 12 client disconnects. Server-side resource reclamation was not independently verified.
+- Deterministic Top-K diagnostics matched on 11/11 requests. We injected EIO on the first direct read at 32K and 128K. Both ranks fell back and matched. Native QSA matched 11/11 first tokens and 7/11 eight-token sequences. Weight bytes matched for 222/222 rank steps with identical IDs. Forced continuations matched another 68/68 rank steps, though Top-K indices and logits still differed. Main also varied across repeats. The cause remains unresolved. We retained the failing `compare` and `forced` statuses.
+- Three targeted suites totaled 530 passes, 36 failures and 90 skips on main, versus 543 passes, 36 failures and 90 skips on the patch. All 13 new tests passed. Reruns showed no new failures. Some paths require hardware features unavailable on the A800. Full upstream CI remains unverified. We rebuilt the filesystem extension separately and reused unchanged CUDA extensions built at `afee139e`.
 
-## 离线复算和复测边界
+## Recompute and reproduce
 
-在本目录运行 python -B verify_results.py，标准库即可。脚本验证 SHA-256、从原始响应时间重新计算配对结果，再核对双卡行哈希、故障对照和测试报告。校验通过表示归档与记录一致，原生严格等价断言仍失败。
+Run `python -B verify_results.py` here with the standard library. It verifies SHA-256, recomputes pairs from response times and checks both ranks' row hashes, injected failures and test reports. Success confirms archive consistency. Strict native equivalence still fails.
 
-复测单请求可对照 [服务命令](r1_long_P/command.json)，将模型、解释器、端口改成本地设置，分别运行 async 和 packed。用 bench.py --check 核对输入，在独立目录按第 1 轮 async、packed，第 2 轮 packed、async 的次序，每次运行 python bench.py --mode 模式 --block 轮号。最后运行 python bench.py --score。服务名 plelab，回环端口 8000。bench.py 只复现单请求子集。构建后请核实 fs_io_C.read_ple_rows 可导入。
+For single requests, adapt the [server command](r1_long_P/command.json) to your checkpoint, interpreter and port. Verify inputs with `bench.py --check`. In a separate directory, run `async` then `packed` in rotation 1 and reverse the order in rotation 2. Use `python bench.py --mode MODE --block ROTATION` for each run and finish with `python bench.py --score`. The model alias is `plelab` and the loopback port is 8000. This script covers the single-request subset. Check that `fs_io_C.read_ple_rows` imports after building.
 
-完整排队脚本保留了原实验的相对目录布局，依赖外部模型、语料、toolchain.sh 和历史实验目录。不要在归档内直接启动队列或运行清理脚本。路径、端口、进程标识已脱敏。未包含模型、服务原始日志、JUnit 原件、全词表二进制或凭据。原始包 SHA-256 见 source.sha256，脱敏文件的校验值见 SHA256SUMS。
+The full queue scripts assume the original relative layout, external model and corpus, `toolchain.sh` and earlier run directories. Do not launch queues or cleanup scripts inside the archive. Paths, ports and process IDs were sanitized. We excluded weights, raw service logs, original JUnit files, full-vocabulary binaries and credentials. See `source.sha256` for the original package hash and `SHA256SUMS` for sanitized files.

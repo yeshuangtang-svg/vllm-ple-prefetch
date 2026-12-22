@@ -1,30 +1,30 @@
-# 同卡异步 Serving 验收
+# Asynchronous serving on the same GPU pair
 
-[中文首页](../README.md) · [英文草稿](../PR_BODY.md) · [配对统计](results/summary.csv) · [批次](results/batches.csv) · [逐对延迟](results/pairs.csv) · [资源与尾延迟](results/metrics.csv) · [运行记录](results/run.txt) · [编译与脚本指纹](results/builds.txt) · [结束时显卡](results/released.csv)
+[Overview](../README.md) · [PR text](../PR_BODY.md) · [Summary](results/summary.csv) · [Batches](results/batches.csv) · [Paired latencies](results/pairs.csv) · [Resource use and tail latency](results/metrics.csv) · [Run log](results/run.txt) · [Build and script hashes](results/builds.txt) · [Final GPU state](results/released.csv)
 
-## 要回答的问题
+## Question
 
-在同一台服务器、同一对 A800 上，用相同的异步调度和模型，开启候选补丁的后台重排后，TTFT 比官方 main、完整 #66941、同补丁仅预取分别少多少？前两组是完整方案对比，最后一组才单独衡量重排的增益。
+How much does background packing reduce TTFT against main, the full #66941 and prefetch alone on the same server, A800 pair, scheduler and model? The first two comparisons measure the complete implementations. The third isolates packing.
 
-| 日志标识 | 代码基线 | 实际行为 |
+| Log label | Revision | Behavior |
 |---|---|---|
-| `main` | vLLM 官方 `0de17f47`，未打补丁 | CPU 前台按需缓冲读 |
-| `pr` | 完整 #66941 `781b1a78`，未加实验移植 | io_uring 直读，预取开启，推理线程恢复权重行顺序 |
-| `async` | `0de17f47` + [当前补丁](../p28-main.patch) | Linux AIO 直读，预取开启，推理线程重排 |
-| `packed` | 同一补丁，源码树 `076f2ed5` | Linux AIO 直读，预取开启，后台重排，核验行 ID 后复用 |
+| `main` | Unmodified vLLM `0de17f47` | The inference thread performs buffered reads on demand. |
+| `pr` | Full #66941 `781b1a78` without experimental changes | io_uring direct reads and prefetch. The inference thread restores row order. |
+| `async` | `0de17f47` + [measured patch](../p28-main.patch) | Linux AIO direct reads and prefetch. The inference thread packs rows. |
+| `packed` | Same patch, source tree `076f2ed5` | Linux AIO direct reads, prefetch and background packing. The consumer verifies row IDs before reuse. |
 
-`async` 是读取策略名称。四个版本均启用 vLLM 的 `--async-scheduling`。本次没有使用 #66941 的实验移植版。模型为 Qwen4-35B-A3B BF16，本地 NVMe，TP=2，原生 QSA、BF16 KV、分段图、每轮预算 8192、最大上下文 131104、前缀缓存关闭。显式合成 token ID，贪心流式输出 8 token。完整参数见 [启动脚本](serve.py) 和每个服务的 `.ok`。三个源码版本分别完整构建，构建全部结束后再运行计时。
+`async` names a reader policy. All four modes enable vLLM `--async-scheduling`. This run excludes the experimental port to #66941. We used Qwen4-35B-A3B BF16, local NVMe, TP=2, native QSA, BF16 KV, piecewise graphs, an 8192-token step budget, a maximum context of 131104 and no prefix caching. We sent explicit synthetic token IDs and streamed eight greedy tokens. See [serve.py](serve.py) and each server's `.ok` file for settings. All three source trees finished full builds before timing began.
 
-## 计时与输出核对
+## Timings and output checks
 
-冷页验收共 648 个正式批次，立即重放另有 648 个。计时窗口互不重叠，正式样本没有排除。两组预热因额外写入超阈值排除并重测，对应 4 个批次。所有正式冷页测量前，独立分片驻留页均为零。12 个服务均记录到异步调度和图捕获，抢占计数为零。GPU 4、5 的整卡最高采样值为 75,417 MiB，已包含每卡 9 GiB 常驻样本。
+We measured 648 cold batches and 648 immediate replays in disjoint windows. We retained all formal measurements. Two warmup pairs (four batches) exceeded the write threshold and were excluded and rerun. No pages of the isolated shards were resident before any measured cold run. All 12 servers logged asynchronous scheduling and graph capture, with zero preemptions. The highest whole-device sample on GPUs 4 and 5 was 75,417 MiB, including a 9 GiB resident sample per GPU.
 
 <details>
-<summary>冷页首读，逐对省时区间和输出一致性</summary>
+<summary>Cold reads, paired savings intervals and output agreement</summary>
 
-每行以 `packed` 对指定参考版计算。MIX2/4/8 对应 2、4、8 并发。首 token 与完整 8 token 一致性均按请求计。
+Each row compares `packed` with the listed reference. MIX2/4/8 mean two, four and eight concurrent requests. First-token and full eight-token matches count individual requests.
 
-| 输入 | 对照 | 配对省时 | 95% 区间 | 胜出 | 首 token 一致 | 完整 8 token 一致 |
+| Prompt | Reference | Paired savings | 95% interval | Wins | First-token matches | All 8 tokens match |
 |---|---:|---:|---:|---:|---:|---:|
 | 2K | main | 28.45% | 26.5% ～ 28.8% | 18/18 | 18/18 | 16/18 |
 | 2K | #66941 | 1.27% | 0.2% ～ 2.4% | 14/18 | 18/18 | 0/18 |
@@ -57,9 +57,9 @@
 </details>
 
 <details>
-<summary>立即重放，逐对省时区间和输出一致性</summary>
+<summary>Immediate replay, paired savings intervals and output agreement</summary>
 
-| 输入 | 对照 | 配对省时 | 95% 区间 | 胜出 | 首 token 一致 | 完整 8 token 一致 |
+| Prompt | Reference | Paired savings | 95% interval | Wins | First-token matches | All 8 tokens match |
 |---|---:|---:|---:|---:|---:|---:|
 | 2K | main | 1.67% | -0.4% ～ 4.2% | 12/18 | 18/18 | 12/18 |
 | 2K | #66941 | 2.19% | 0.1% ～ 4.2% | 13/18 | 18/18 | 0/18 |
@@ -91,33 +91,33 @@
 
 </details>
 
-## 如何配对
+## Pairing method
 
-- 只纳入 GPU 4、5 的完整测量。GPU 2、3 上一次 main 预检在收尾保存启动参数时出错，随后卡被其他任务占用。修正了参数记录，换卡后从头开始。不同 GPU 的数据未合并。
-- 三轮物理卡不变，串行顺序为 `main → pr → packed → async`、`pr → async → packed → main`、`packed → main → async → pr`。每个服务每种负载先预热 2 次，再测 6 次，共 18 对。不同版本间需要重新加载模型，比较按轮次、输入、重复序号、缓存阶段配对，时间间隔见 `gap_s`。分轮中位数见 `block1/2/3`。
-- 单请求输入为 2K、8K、16K、32K、64K、128K（1K=1024 token）。混合 2 并发为 2048、16384。4 并发为 512、2048、4096、16384。8 并发为 512、1024、2048、4096 重复两遍。并发请求通过客户端屏障同时发起，服务端到达顺序不固定。
-- 每个请求从发送 HTTP 请求到首个携带 token ID 的 SSE 事件计 TTFT。每批取请求中位数，表中毫秒数再跨批取中位数。每对省时按 `100 × (1 − packed / 参考版)` 计算后取中位数。正数表示省时。10,000 次配对自助重采样得到的 95% 区间仅反映重复计时波动。仅三次独立服务轮换、输入重复，不代表独立用户总体或生产 SLA。
-- `metrics.csv` 的 P50/P95 按全部请求统计。吞吐按总输入 token 除以批次墙钟时间之和，包含流式生成 8 token 和客户端开销。CPU 秒与 RSS 是服务进程树的观测值，RSS 相加可能重复计算共享页。显存为冷读和重放都结束后采集的整卡值，包含常驻样本，不是模型峰值。输出匹配率按相同输入槽位比较，不能由此单独推断数值差异来源。
+- Only the complete measurements on GPUs 4 and 5 are included. A preflight run of main on GPUs 2 and 3 failed while saving launch options at shutdown. The GPUs then became busy. We fixed logging and restarted from scratch on the new pair.
+- We kept the physical pair fixed across three serial rotations, `main → pr → packed → async`, `pr → async → packed → main` and `packed → main → async → pr`. Each service ran two warmups and six measurements per workload in each rotation, giving 18 pairs. Reloading was necessary between versions. Match by rotation, input, repetition and cache phase. See `gap_s` for elapsed time between runs and `block1/2/3` for medians by rotation.
+- Single prompts span 2K, 8K, 16K, 32K, 64K and 128K (1K = 1024 tokens). Mixed batches use [2048, 16384] at concurrency two, [512, 2048, 4096, 16384] at four, and [512, 1024, 2048, 4096] twice at eight. A client barrier releases concurrent requests together. Arrival order can vary.
+- TTFT runs from HTTP submission to the first SSE event carrying a token ID. Take the median across requests in a batch and then across batches for the displayed milliseconds. Compute `100 × (1 − packed / reference)` per pair and report its median. Positive values indicate savings. The 95% intervals use 10,000 paired bootstrap resamples and reflect timing variation only. Three independent server rotations with repeated inputs cannot establish a production SLA.
+- `metrics.csv` calculates P50/P95 over all requests. Throughput divides total input tokens by summed batch wall time, including eight streamed tokens and client overhead. CPU seconds and RSS cover the service process tree. Summed RSS can count shared pages multiple times. GPU memory is a whole-device reading after both phases, including resident samples. It does not measure model peak usage. Output agreement compares matching input slots and cannot isolate the cause of numerical differences.
 
-## 缓存与磁盘隔离
+## Cache and disk isolation
 
-- 在独立目录复制并逐文件校验 11 份 PLE 分片。仅对副本调用 `POSIX_FADV_DONTNEED`，用 `mincore` 检查，超过 128 个驻留页时停止。冷页指 Linux 主机页缓存，SSD 控制器缓存不受控。
-- `cold` 是上述操作后的首读，`replay` 是不再主动清页、对同一输入立即重放。对官方 main，重放可以利用热页。使用 O_DIRECT 的版本依然直读，重放不等于 PLE 常驻内存。
-- GPU 4、5 每卡在所有服务切换期间保留 9 GiB 与推理隔离的只读权重样本，结束前后检查采样字节。服务没有访问这个样本。最后退出驻留进程并采集设备状态。
-- 使用同一磁盘锁，串行运行服务，等待磁盘空闲，按每次请求窗口采集块设备与进程读写计数。预检查 120 ms 窗口内读取不超过 1 MiB、写入不超过 2 MiB、忙碌低于 10 ms，结束时无在途请求。若设备读量减进程读量超过 8 MiB 和设备读量 1% 中的较大值，或写量超过 32 MiB，保留记录并重测整对首读与重放。文件锁仅约束遵守该锁的作业，不能对整台共享主机实施硬件独占。详见 [work.py](work.py)。
-- 每个 `.jsonl` 保留预热、正式请求和被排除样本。负数 `rep` 为预热，`rejected=true` 不纳入统计。每个 `.ok` 记录显卡、启动参数、运行日志检查、两进程直读分片数及抢占计数。
+- We copied 11 PLE shards to a separate directory and verified each file. We applied `POSIX_FADV_DONTNEED` only to copies and used `mincore` to check residency, stopping above 128 resident pages. Cold pages refer to the Linux host page cache. SSD controller caches were uncontrolled.
+- `cold` denotes the first read after eviction. `replay` repeats the same input immediately without another eviction. Main can reuse warm pages. O_DIRECT builds still read from storage, so replay differs from keeping PLE in RAM.
+- A separate process held a 9 GiB read-only weight sample per GPU during service changes on GPUs 4 and 5. We checked sampled bytes before and after. The service never accessed these samples. We stopped the resident process and recorded the final device state.
+- Services shared one disk lock, ran serially and waited for idle storage. We recorded device and process I/O for each request window. The 120 ms precheck allowed at most 1 MiB read, 2 MiB written, less than 10 ms busy and no outstanding requests at the end. If device reads minus process reads exceeded the greater of 8 MiB and 1% of device reads, or writes exceeded 32 MiB, we kept the record and reran both phases. The lock only coordinates cooperating jobs. It cannot guarantee exclusive use of a shared machine. See [work.py](work.py).
+- Each `.jsonl` retains warmups, measurements and exclusions. Negative `rep` values denote warmups. We exclude `rejected=true` from statistics. Each `.ok` records GPUs, arguments, log checks, direct shard counts for both processes and preemptions.
 
-## 离线复算
+## Offline verification
 
-在本目录运行，无需 GPU 或模型。
+Run from this directory. No GPU or model is required.
 
 ```bash
 python -B score.py --check
 ```
 
-## 在独立工作区复现
+## Reproduce in a separate workspace
 
-使用 Linux x86-64、SM80、Python 3.14.10、PyTorch 2.14.0+cu126、CUDA Toolkit 12.8 和 GCC 13，安装对应源码版本所需的 Python、CUDA、Rust 构建依赖及 psutil。使用支持直接 I/O 的本地 SSD，确保 io_uring 可用。准备含上述提交的 vLLM 本地 Git 仓库和权重目录。使用独立可写的实验脚本副本，避免覆盖随附数据。为分片副本预留至少 160 GiB 空闲磁盘空间。以下脚本假定物理 GPU 4、5 空闲。
+The test environment used Linux x86-64, SM80, Python 3.14.10, PyTorch 2.14.0+cu126, CUDA Toolkit 12.8 and GCC 13. Install psutil and the Python, CUDA and Rust build dependencies for each revision. Use a local SSD with direct I/O and enable io_uring. Prepare a local vLLM Git clone containing the commits above and a checkpoint directory. Run a writable copy of the scripts separately to preserve the archived data. Reserve at least 160 GiB of free disk for shard copies. The following commands assume physical GPUs 4 and 5 are idle.
 
 ```bash
 set -euo pipefail

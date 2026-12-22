@@ -1,61 +1,61 @@
-# 从权重放置到后台重排
+# From PLE placement to background packing
 
-[返回首页](../README.md) · [当前候选验证](../validation/README.md) · [同步调度的逐次记录](../evidence/requests.csv)
+[Overview](../README.md) · [Patch validation](../validation/README.md) · [Synchronous scheduling records](../evidence/requests.csv)
 
-这里按工程问题组织历史记录。P 编号表示试验方案，同一方案在不同代码版本上反复验证。表中正数表示参考耗时下降，负数表示变慢。不同轮次的省时比例不能相加。没有把消费卡的移植结果混入双 A800 对照。
+P numbers identify experiments. We retested some ideas on multiple revisions. Positive savings mean less time than the reference, negative savings mean a slowdown. Do not add percentages across runs. The dual-A800 comparisons exclude consumer GPU ports.
 
-## 1. 什么时候值得从 SSD 读取？
+## 1. When does SSD storage make sense?
 
-早期权重放置试验用一张主卡运行模型，第二张卡用于比较 PLE 放置位置。将 BF16 表从第二张卡移出后，辅助卡显存从 38.56 降到 0.40 GiB。全部驻留主机时，进程 RSS 约 40.34 GiB。SSD 按需读时 RSS 约 2.23 GiB，操作系统文件页缓存另计。4,096 输入下，显存、主机内存、SSD 冷页、SSD 热页的首 token 延迟中位数约为 2.82、3.09、3.28、2.98 秒。Decode 都在 88–89 token/s 左右。[十轮数据](storage/measurements.csv) · [统计摘要](storage/summary.json)
+Early tests ran the model on one GPU and used a second to compare PLE placement. Moving the BF16 table off the second GPU reduced its memory use from 38.56 to 0.40 GiB. Host-resident weights used about 40.34 GiB of process RSS. On-demand SSD reads used about 2.23 GiB, excluding the OS file cache. At 4,096 input tokens, median TTFT was 2.82 s for GPU memory, 3.09 s for host memory, 3.28 s for cold SSD pages and 2.98 s for warm pages. Decode stayed near 88–89 tokens/s. [Ten runs](storage/measurements.csv) · [Summary](storage/summary.json)
 
-**工程取舍**　SSD 解决容量问题。长提示会反复等待随机读取，后续实验重点是让 CPU 将下一块权重准备好，减少 GPU 等待。
+**Trade-off.** SSD storage frees memory. Long prompts can repeatedly stall on random reads, so later experiments prepared the next chunk on the CPU while the GPU worked.
 
-## 2. 怎样减少等待和读量？
+## 2. Reducing wait time and read volume
 
-以下为早期工程移植和引擎回放。B5 是 #66941 核心方法的本地移植版，不能用作完整上游服务的成绩。P01、P02 只统计对应缓冲容量。
+These early results come from local ports and engine replays. B5 implements the core idea of #66941 locally. Only later benchmarks ran the full upstream server. P01 and P02 report buffer capacity alone.
 
-| 范围 | 尝试 | 观测与决策 |
+| Experiment | Approach | Findings |
 |---|---|---|
-| P01 / P02 | 自适应环形窗口、固定双缓冲 | 对全量暂存，槽位容量下降 75% / 87.5%，整批慢 0.29% / 0.21%。小窗口足够 |
-| P03 | 合并同一批对相同页面的请求 | 对逐请求读取省 8.20%，对 B5 慢 3.01% |
-| P04 / P05 | 直读下一个窗口、流式预取 | 对 B5 分别省 9.913% / 9.945% |
-| P06 / P07 | 块内相同行压缩、跨块复用 | 对 B5 分别省 9.912% / 9.941%。与 P04 接近 |
-| P15 | 跨请求按行 ID 复用历史快照 | 1,400 对减少 92.23% 进程读量，整批省 1.46%，含建表估算只剩 0.88% |
-| P16 | 同批联合去重叠加历史复用 | 进程读量降低 93.15%，整批省 0.59% |
-| P17 | 仅在 KV 已命中后的剩余部分复用 | 命中组 60 对，进程读量降低 93.72%，整批只省 0.19% |
-| P18 | 后台按步发布 | 对旧本地路径省 16.51%，对联合去重仅多省 0.27% |
-| P19 / P20 | 请求到达即预取、共享前缀负载 | 回放中分别省 7.22% / 7.15%。进一步压缩未提速 |
+| P01 / P02 | Adaptive ring window and fixed double buffering | Relative to full staging, slot capacity fell 75% / 87.5% and batch time rose 0.29% / 0.21%. A small window sufficed. |
+| P03 | Merge requests for the same page within a batch | Saved 8.20% vs. per-request reads, 3.01% slower than B5. |
+| P04 / P05 | Direct reads for the next window and streaming prefetch | Saved 9.913% / 9.945% vs. B5. |
+| P06 / P07 | Deduplicate within chunks and reuse across chunks | Saved 9.912% / 9.941% vs. B5, close to P04. |
+| P15 | Reuse snapshots by row ID across requests | Across 1,400 pairs, process reads fell 92.23%. Batch time fell 1.46%, or 0.88% including estimated table construction. |
+| P16 | Combine batch deduplication and historical reuse | Process reads fell 93.15% and batch time fell 0.59%. |
+| P17 | Reuse rows only in the suffix after a KV hit | Across 60 hit pairs, process reads fell 93.72% and batch time fell 0.19%. |
+| P18 | Publish results in the background per step | Saved 16.51% vs. the old local path and an additional 0.27% vs. joint deduplication. |
+| P19 / P20 | Prefetch at arrival and test shared prefixes | Replay saved 7.22% / 7.15%. Further compression showed no speedup. |
 
-[早期工程配对数据](storage/engineering_pairs.csv) · [工程汇总](storage/engineering_summary.csv) · [复用与缓存结果](storage/paired.csv) · [实现](storage/)
+[Early pairs](storage/engineering_pairs.csv) · [Summary](storage/engineering_summary.csv) · [Reuse and caching](storage/paired.csv) · [Implementation](storage/)
 
-进程读量不代表 NAND 物理读量。后台 I/O 已经与 GPU 计算重叠时，减少读量不一定能缩短用户等待时间。
+Process read counters do not measure physical NAND reads. When GPU computation already hides I/O, reducing bytes read may leave user-visible latency unchanged.
 
-## 3. 哪些服务实验改变了方案？
+## 3. Which serving experiments changed the design?
 
-| 路线 | 做法 | 结论 |
+| Experiment | Approach | Findings |
 |---|---|---|
-| [P21–P24](transfer/) | 锁页、广播、分片和 GDS 探测 | 相对 copy，三种传输分别省 0.79%、0.51%、0.62%，仅完成 42/136 组配置。GDS 缺少驱动，没得到直通成绩 |
-| [P25 / P26](transfer/measurements.csv) | 提前读取、交错预取和尾部复用 | 交错读有收益，尾部复用只省 0.05% |
-| [P27](lab2729/aggregate.csv) | 依据输入和调度预算自适应选策略 | 交错方案整批省 8.01%，131 个配置中 25 个慢超过 2%。后续真实服务下 V2 的 TTFT 增加 23.71%，暂停 |
-| [P28](lab2729/per_config.csv) | 将去重行按预测 token 顺序预排，允许部分复用 | 离线整批对照中只后台读、预排、部分复用分别省 0.57%、1.60%、3.03% |
-| [P29](lab2729/aggregate.csv) | 回环 HTTP 适配器 | 自适应和预排只省 0.12%、0.26%，随后切换到真实 vLLM 服务 |
-| [P30](p30_1217b/summary.csv) | 对比 GPU 哈希、CPU 逐块、CPU 全量、纯 Prefill 绕过 GPU 哈希 | 四组 192 次正式计时。128K 全绕过对 P28 为 −0.094%，12 对仅 4 胜 |
-| [P31](p31_1217/aggregate.csv) | 混合请求按请求区间复用 | 540 对相对 P28 的 TTFT 省 1.91%，414 胜。仅看确有混合轮的 510 对省 2.06%。未把原型收益并入本次补丁 |
+| [P21–P24](transfer/) | Pinned buffers, broadcast, sharding and GDS probes | The three transfers saved 0.79%, 0.51% and 0.62% vs. copy. Only 42/136 configurations completed. A missing GDS driver prevented direct-path measurements. |
+| [P25 / P26](transfer/measurements.csv) | Read ahead, stagger prefetch and reuse the tail | Staggered reads helped. Tail reuse saved only 0.05%. |
+| [P27](lab2729/aggregate.csv) | Select a policy from the input and scheduler budget | Staggering saved 8.01% in batch time, but 25 of 131 configurations slowed by over 2%. V2 raised TTFT 23.71% in real serving, so we paused it. |
+| [P28](lab2729/per_config.csv) | Pack unique rows in predicted token order and allow partial reuse | Offline batch savings reached 0.57% for background reads, 1.60% for packing and 3.03% for partial reuse. |
+| [P29](lab2729/aggregate.csv) | Loopback HTTP adapter | Adaptive selection and packing saved only 0.12% and 0.26%. We moved to real vLLM serving. |
+| [P30](p30_1217b/summary.csv) | GPU hashing, per-chunk CPU hashing, full CPU hashing and GPU hash bypass for pure prefill | 192 timed runs across four modes. Full bypass saved −0.094% vs. P28 at 128K, winning 4/12 pairs. |
+| [P31](p31_1217/aggregate.csv) | Reuse per-request spans in mixed batches | Saved 1.91% TTFT vs. P28, winning 414/540 pairs. The 510 pairs with actual mixed steps saved 2.06%. Current patch results exclude this prototype. |
 
-[第二轮策略](followup_3031/) · [P28 原生版](native_3233/p28.patch) · [隔离 SSD 验收](accept_p28_1217/paired.csv) · [双卡 CPU 分解](closeout_p28_1217/paired_cpu.csv) · [数值对照](closeout_p28_1217/equivalence.csv) · [P28 + P31 历史补丁](p31_native_1218/p28-p31.patch)
+[Follow-up policies](followup_3031/) · [Native P28](native_3233/p28.patch) · [Isolated SSD tests](accept_p28_1217/paired.csv) · [Dual-GPU CPU breakdown](closeout_p28_1217/paired_cpu.csv) · [Numerical checks](closeout_p28_1217/equivalence.csv) · [Historical P28 + P31 patch](p31_native_1218/p28-p31.patch)
 
-## 4. 为什么几轮结果看起来不一致？
+## 4. Why do results vary across runs?
 
-下面几轮都用真实流式请求。每行先看参考实现和生效的存储后端。早期候选 D 含请求区间复用，后续独立 P28 去掉了通用区间匹配。
+These runs used real streaming requests. Check the reference and active reader for each row. Early candidate D reused request spans. Standalone P28 later dropped general span matching.
 
-| 轮次 | 负载 | 对完整 #66941 直读 | 对同版只预取 | 解读 |
+| Run | Workload | Saved vs. full #66941 direct reads | Saved vs. same-build prefetch only | Interpretation |
 |---|---|---:|---:|---|
-| [独立缓冲读](flashple_serve_1218/savings.csv) | 短冷 / 长冷 | −23.73% / −38.17% | +2.05% / −0.80% | CPU 前台工作减少仍可能被缓冲读拖慢 |
-| 同上 | 短热 / 长热 | −3.91% / +0.68% | +1.61% / +0.08% | 页驻留会改变结果 |
-| [引入 Linux AIO](flashple_direct_1218/savings.csv) | 长组，D 对 Bdirect、D 对 C | +13.37% | +3.63% | 两个对照样本量分别为 50、25 |
-| [独立 P28 验收](flashple_accept7_1218/savings.csv) | 短组 / 长组 | +7.47% / +13.98% | −0.24% / +3.00% | 长提示更适合预排 |
-| [770 批集成验收](final9/savings.csv) | 短组 / 长组 | +6.44% / +15.79% | −2.35% / +4.06% | 20 次服务启动，3,640 条请求 |
-| 同上 | 32K / 128K | +17.23% / +22.38% | +4.75% / +6.91% | 各 10 对，短请求合计不宜默认启用 |
-| [同步调度复测](../evidence/summary.csv) | 32K / 128K | +22.77% / +29.29% | +7.14% / +9.45% | 两列来自不同轮转和消融实验 |
+| [Standalone buffered reads](flashple_serve_1218/savings.csv) | Cold short / long | −23.73% / −38.17% | +2.05% / −0.80% | Buffered reads can outweigh CPU savings. |
+| Same run | Warm short / long | −3.91% / +0.68% | +1.61% / +0.08% | Page residency matters. |
+| [Linux AIO added](flashple_direct_1218/savings.csv) | Long, D vs. Bdirect and D vs. C | +13.37% | +3.63% | 50 and 25 pairs respectively. |
+| [Standalone P28](flashple_accept7_1218/savings.csv) | Short / long | +7.47% / +13.98% | −0.24% / +3.00% | Longer prompts benefited more. |
+| [770-batch integration](final9/savings.csv) | Short / long | +6.44% / +15.79% | −2.35% / +4.06% | 20 server starts and 3,640 requests. |
+| Same run | 32K / 128K | +17.23% / +22.38% | +4.75% / +6.91% | 10 pairs each. Short prompts do not justify enabling packing by default. |
+| [Synchronous retest](../evidence/summary.csv) | 32K / 128K | +22.77% / +29.29% | +7.14% / +9.45% | Columns come from separate rotations and ablations. |
 
-**可核验的历史快照**　在 [final9](final9/README.md) 目录执行 `python -B verify_results.py`，按 SHA-256、逐次响应、配对结果和质量记录复算。其余历史子目录精选 CSV、测量代码与补丁，保留原始编号和当时的基线。旧脚本依赖各自的源码目录、模型及环境，不能在当前候选树里混用。当前版本的运行入口见 [复现说明](../validation/README.md)。历史清理和调度脚本仅供审计，不用于本轮复现。
+**Verify the historical snapshot.** In [final9](final9/README.md), run `python -B verify_results.py` to check SHA-256, individual responses, paired results and quality records. Other directories contain selected CSVs, measurement scripts and patches with original IDs and baselines. Older scripts depend on their own source trees, models and environments. Use the [validation guide](../validation/README.md) for the current build. Historical cleanup and scheduling scripts are for audit only.

@@ -1,0 +1,121 @@
+diff --git a/tests/models/qwen4_exp/test_ple.py b/tests/models/qwen4_exp/test_ple.py
+index 5c9fab0..50cd936 100644
+--- a/tests/models/qwen4_exp/test_ple.py
++++ b/tests/models/qwen4_exp/test_ple.py
+@@ -1489,12 +1489,13 @@ def test_host_staged_ple_matches_resident_table_under_graph_replay(
+     monkeypatch.setattr(gpu_sync_debug, "_SYNC_CHECK_MODE", "error")
+     monkeypatch.setattr(gpu_sync_debug, "_sync_check_enabled", True)
+ 
+-    def stage() -> None:
++    def stage(num_valid_tokens: int | None = None) -> None:
+         with_gpu_sync_check(stage_host_rows)(
+             [(gather, gather.ngram_embedding)],
+             input_ids,
+             query_start_loc,
+             ngram_context,
++            num_valid_tokens=num_valid_tokens,
+         )
+ 
+     def forward(module: Qwen4ExpNGramEmbedding) -> torch.Tensor:
+@@ -1513,6 +1514,38 @@ def test_host_staged_ple_matches_resident_table_under_graph_replay(
+         expected = forward(resident)
+         assert torch.equal(output.view(torch.uint8), expected.view(torch.uint8))
+ 
++    if source == "disk":
++        query_start_loc[-1] = 5
++        stage(num_valid_tokens=5)
++        graph.replay()
++        assert torch.equal(output[:5].view(torch.uint8), expected[:5].view(torch.uint8))
++        assert not output[5:].view(torch.uint8).count_nonzero()
++
++
++@pytest.mark.parametrize("fmt", ["bf16", "fp8", "nvfp4"])
++def test_disk_ple_stages_only_valid_rows(monkeypatch, tmp_path, fmt) -> None:
++    """An invalid ID in the graph tail must never reach the checkpoint reader."""
++    path = tmp_path / "model.safetensors"
++    _save_ple_checkpoint(path, fmt)
++    module = _make_ple_from_checkpoint(monkeypatch, path, fmt, disk_offload=True)
++    embedding = module.ngram_embedding
++    assert isinstance(embedding, Qwen4ExpPLEDiskOffloadEmbedding)
++    ids = torch.tensor([[0, 23], [5, 6], [12, 17], [23, 23]])
++    embedding.copy_ids_to_host(ids)
++    embedding.stage_rows(4)
++    planes = [staging.view(torch.uint8) for staging, _ in embedding._planes.values()]
++    expected = [plane.clone() for plane in planes]
++
++    ids[:2] = ids[:2].flip(0)
++    ids[2:] = 24
++    embedding.copy_ids_to_host(ids)
++    embedding.stage_rows(4, num_valid_tokens=2)
++    for plane, full in zip(planes, expected):
++        assert torch.equal(plane[:2], full[:2].flip(0))
++        assert not plane[2:4].count_nonzero()
++    with pytest.raises(IndexError, match="out of range"):
++        embedding.stage_rows(4)
++
+ 
+ @pytest.mark.parametrize(
+     ("corrupt", "error"),
+diff --git a/vllm/models/qwen4_exp/nvidia/host_staged_embedding.py b/vllm/models/qwen4_exp/nvidia/host_staged_embedding.py
+index 750f048..2da509c 100644
+--- a/vllm/models/qwen4_exp/nvidia/host_staged_embedding.py
++++ b/vllm/models/qwen4_exp/nvidia/host_staged_embedding.py
+@@ -87,10 +87,17 @@ class Qwen4ExpPLEHostStagedEmbedding(Qwen4ExpPLEEmbedding):
+     def copy_ids_to_host(self, ids: torch.Tensor) -> None:
+         self._copy(self._host_ids[: ids.shape[0]], ids)
+ 
+-    def stage_rows(self, num_tokens: int) -> None:
+-        self._gather_host_rows(self._host_ids[:num_tokens])
++    def stage_rows(
++        self, num_tokens: int, *, num_valid_tokens: int | None = None
++    ) -> None:
++        if num_valid_tokens is None:
++            num_valid_tokens = num_tokens
++        self._gather_host_rows(self._host_ids[:num_valid_tokens])
+         for staging, host in self._planes.values():
+-            self._copy(staging[:num_tokens], host[:num_tokens])
++            self._copy(staging[:num_valid_tokens], host[:num_valid_tokens])
++            if num_valid_tokens < num_tokens:
++                # Keep the replay shape without exposing rows from the previous step.
++                staging[num_valid_tokens:num_tokens].view(torch.uint8).zero_()
+ 
+     @abstractmethod
+     def _gather_host_rows(self, ids: torch.Tensor) -> None:
+diff --git a/vllm/models/qwen4_exp/nvidia/model_state.py b/vllm/models/qwen4_exp/nvidia/model_state.py
+index 7c8dbfa..020cc23 100644
+--- a/vllm/models/qwen4_exp/nvidia/model_state.py
++++ b/vllm/models/qwen4_exp/nvidia/model_state.py
+@@ -117,6 +117,11 @@ class Qwen4ExpModelState(MambaHybridModelState):
+                 input_batch.input_ids,
+                 query_start_loc,
+                 ngram_context,
++                num_valid_tokens=(
++                    input_batch.num_tokens
++                    if input_batch.has_prefill and not input_batch.num_draft_tokens
++                    else None
++                ),
+             )
+         model_inputs.update(
+             query_start_loc=query_start_loc,
+diff --git a/vllm/models/qwen4_exp/nvidia/ngram_embedding.py b/vllm/models/qwen4_exp/nvidia/ngram_embedding.py
+index 3f8ede8..33232ef 100644
+--- a/vllm/models/qwen4_exp/nvidia/ngram_embedding.py
++++ b/vllm/models/qwen4_exp/nvidia/ngram_embedding.py
+@@ -773,6 +773,8 @@ def stage_host_rows(
+     input_ids: torch.Tensor,
+     query_start_loc: torch.Tensor,
+     ngram_context: torch.Tensor,
++    *,
++    num_valid_tokens: int | None = None,
+ ) -> None:
+     """Stage host-side PLE rows for one step behind one stream sync.
+ 
+@@ -787,4 +789,7 @@ def stage_host_rows(
+         with gpu_sync_allowed():
+             torch.accelerator.current_stream().synchronize()
+     for _, embedding in modules:
+-        embedding.stage_rows(num_tokens)
++        if isinstance(embedding, Qwen4ExpPLEDiskOffloadEmbedding):
++            embedding.stage_rows(num_tokens, num_valid_tokens=num_valid_tokens)
++        else:
++            embedding.stage_rows(num_tokens)

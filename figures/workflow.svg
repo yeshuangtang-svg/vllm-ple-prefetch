@@ -1,37 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="434" viewBox="0 0 1120 434" role="img" aria-labelledby="title desc"><title id="title">下一块的 PLE 权重，在哪一步准备好？</title><desc id="desc">沿每行从左向右读。蓝色表示读取 SSD，绿色表示把权重行恢复到模型需要的顺序。</desc><g font-family="Inter,Arial,PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="434" viewBox="0 0 1120 434" role="img" aria-labelledby="title desc"><title id="title">When are the next chunk’s PLE rows ready?</title><desc id="desc">Read each row from left to right. Blue marks SSD reads. Green marks packing into model order.</desc><g font-family="Arial,Helvetica,sans-serif">
 <rect x="0" y="0" width="1120" height="434" rx="0" fill="#ffffff"/>
 <rect x="0" y="0" width="1120" height="5" rx="0" fill="#00765f"/>
-<text x="32" y="50" font-size="30" fill="#142944" font-weight="700" text-anchor="start">下一块的 PLE 权重，在哪一步准备好？</text>
-<text x="32" y="84" font-size="20" fill="#465d78" font-weight="500" text-anchor="start">沿每行从左向右读。蓝色表示读取 SSD，绿色表示把权重行恢复到模型需要的顺序。</text>
-<text x="34" y="137" font-size="20" fill="#465d78" font-weight="600" text-anchor="start">实现</text>
-<text x="410" y="137" font-size="20" fill="#465d78" font-weight="600" text-anchor="middle">GPU 计算第 N 块时 · CPU 后台线程</text>
-<text x="862" y="137" font-size="20" fill="#465d78" font-weight="600" text-anchor="middle">第 N+1 块开始时 · CPU 推理线程</text>
-<text x="34" y="194" font-size="22" fill="#142944" font-weight="700" text-anchor="start">官方 main</text>
+<text x="32" y="50" font-size="30" fill="#142944" font-weight="700" text-anchor="start">When are the next chunk’s PLE rows ready?</text>
+<text x="32" y="84" font-size="18" fill="#465d78" font-weight="500" text-anchor="start">Read each row from left to right. Blue marks SSD reads. Green marks packing into model order.</text>
+<text x="34" y="137" font-size="20" fill="#465d78" font-weight="600" text-anchor="start">Method</text>
+<text x="410" y="137" font-size="20" fill="#465d78" font-weight="600" text-anchor="middle">CPU worker during GPU chunk N</text>
+<text x="874" y="137" font-size="20" fill="#465d78" font-weight="600" text-anchor="middle">Inference thread at chunk N+1</text>
+<text x="34" y="194" font-size="20" fill="#142944" font-weight="700" text-anchor="start">Upstream main</text>
 <text x="635" y="195" font-size="30" fill="#465d78" font-weight="500" text-anchor="middle">→</text>
 <rect x="218" y="158" width="388" height="56" rx="8" fill="#f6f9fc"/>
-<text x="412.0" y="194" font-size="21" fill="#465d78" font-weight="600" text-anchor="middle">不预取</text>
+<text x="412.0" y="194" font-size="19" fill="#465d78" font-weight="600" text-anchor="middle">No prefetch</text>
 <rect x="664" y="158" width="198" height="56" rx="8" fill="#e6efff"/>
-<text x="763.0" y="194" font-size="21" fill="#2054a1" font-weight="600" text-anchor="middle">按需缓冲读取</text>
+<text x="763.0" y="194" font-size="19" fill="#2054a1" font-weight="600" text-anchor="middle">Buffered read</text>
 <rect x="870" y="158" width="216" height="56" rx="8" fill="#d6f4e9"/>
-<text x="978.0" y="194" font-size="21" fill="#00765f" font-weight="600" text-anchor="middle">重排权重行</text>
-<text x="34" y="265" font-size="22" fill="#142944" font-weight="700" text-anchor="start">原版 #66941</text>
+<text x="978.0" y="194" font-size="19" fill="#00765f" font-weight="600" text-anchor="middle">Pack rows</text>
+<text x="34" y="265" font-size="20" fill="#142944" font-weight="700" text-anchor="start">PR #66941</text>
 <text x="635" y="266" font-size="30" fill="#465d78" font-weight="500" text-anchor="middle">→</text>
 <rect x="218" y="229" width="388" height="56" rx="8" fill="#e6efff"/>
-<text x="412.0" y="265" font-size="21" fill="#2054a1" font-weight="600" text-anchor="middle">io_uring 预取</text>
+<text x="412.0" y="265" font-size="19" fill="#2054a1" font-weight="600" text-anchor="middle">io_uring prefetch</text>
 <rect x="664" y="229" width="198" height="56" rx="8" fill="#f6f9fc"/>
-<text x="763.0" y="265" font-size="21" fill="#465d78" font-weight="600" text-anchor="middle">匹配行 ID</text>
+<text x="763.0" y="265" font-size="19" fill="#465d78" font-weight="600" text-anchor="middle">Match row IDs</text>
 <rect x="870" y="229" width="216" height="56" rx="8" fill="#d6f4e9"/>
-<text x="978.0" y="265" font-size="21" fill="#00765f" font-weight="600" text-anchor="middle">重排权重行</text>
-<text x="34" y="336" font-size="22" fill="#00765f" font-weight="700" text-anchor="start">本补丁 packed</text>
+<text x="978.0" y="265" font-size="19" fill="#00765f" font-weight="600" text-anchor="middle">Pack rows</text>
+<text x="34" y="336" font-size="20" fill="#00765f" font-weight="700" text-anchor="start">Patch · packed</text>
 <text x="635" y="337" font-size="30" fill="#465d78" font-weight="500" text-anchor="middle">→</text>
 <rect x="218" y="300" width="210" height="56" rx="8" fill="#e6efff"/>
-<text x="323.0" y="336" font-size="21" fill="#2054a1" font-weight="600" text-anchor="middle">Linux AIO 预取</text>
+<text x="323.0" y="336" font-size="19" fill="#2054a1" font-weight="600" text-anchor="middle">Linux AIO prefetch</text>
 <rect x="436" y="300" width="170" height="56" rx="8" fill="#d6f4e9"/>
-<text x="521.0" y="336" font-size="21" fill="#00765f" font-weight="600" text-anchor="middle">重排权重行</text>
+<text x="521.0" y="336" font-size="19" fill="#00765f" font-weight="600" text-anchor="middle">Pack rows</text>
 <rect x="664" y="300" width="198" height="56" rx="8" fill="#f6f9fc"/>
-<text x="763.0" y="336" font-size="21" fill="#465d78" font-weight="600" text-anchor="middle">核对行 ID</text>
+<text x="763.0" y="336" font-size="19" fill="#465d78" font-weight="600" text-anchor="middle">Verify row IDs</text>
 <rect x="870" y="300" width="216" height="56" rx="8" fill="#f6f9fc"/>
-<text x="978.0" y="336" font-size="21" fill="#465d78" font-weight="600" text-anchor="middle">连续复制</text>
+<text x="978.0" y="336" font-size="19" fill="#465d78" font-weight="600" text-anchor="middle">Contiguous copy</text>
 <rect x="34" y="376" width="1052" height="1" rx="0" fill="#dae4ef"/>
-<text x="34" y="411" font-size="19" fill="#465d78" font-weight="500" text-anchor="start">图中假设预取完全命中。三种路径最终都把按序排列的权重传给 GPU。方框宽度不代表耗时。</text>
+<text x="34" y="411" font-size="19" fill="#465d78" font-weight="500" text-anchor="start">Full hit shown. Each path sends ordered rows to the GPU. Box widths do not represent time.</text>
 </g></svg>

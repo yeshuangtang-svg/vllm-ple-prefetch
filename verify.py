@@ -1,4 +1,4 @@
-"""Check the private review bundle offline. Does not start vLLM or make requests."""
+"""Check the public benchmark archive offline. Does not start vLLM or make requests."""
 import hashlib
 import subprocess
 import sys
@@ -25,5 +25,6 @@ run("acceptance", "score.py", "--check")
 run("validation", "score.py", "results", "--check")
 run("validation", "check_quality.py", "results")
 run("evidence", "verify.py")
+run("live-rows", "verify.py")
 run("history/final9", "verify_results.py")
 print("All archived checks completed. See README.md for the scope of each check.")
